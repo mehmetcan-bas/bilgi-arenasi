@@ -72,7 +72,32 @@ async function call(method, urlPath, body, token) {
     assert.strictEqual(sync.body.user.xp, 240);
     assert.ok(sync.body.user.achievements.first_game);
 
-    console.log('✔ Tüm üyelik, profil ve sıralama API testleri geçti.');
+    // 7. İki kişilik online oda oluşturma, katılma, durum ve aksiyon
+    const rCreate = await call('POST', '/api/rooms', { gameId: 'trivia_duel', name: 'Ahmet', config: {} });
+    assert.strictEqual(rCreate.status, 201);
+    assert.ok(rCreate.body.code && rCreate.body.code.length === 5);
+    assert.strictEqual(rCreate.body.seat, 0);
+
+    const rJoin = await call('POST', `/api/rooms/${rCreate.body.code}/join`, { name: 'Mehmet' });
+    assert.strictEqual(rJoin.status, 200);
+    assert.strictEqual(rJoin.body.seat, 1);
+    assert.strictEqual(rJoin.body.players.length, 2);
+
+    const rFull = await call('POST', `/api/rooms/${rCreate.body.code}/join`, { name: 'Üçüncü' });
+    assert.strictEqual(rFull.status, 409);
+
+    const rState = await call('POST', `/api/rooms/${rCreate.body.code}/state`, { playerId: rCreate.body.playerId, state: { round: 1 } });
+    assert.strictEqual(rState.status, 200);
+    assert.strictEqual(rState.body.ok, true);
+
+    const rAction = await call('POST', `/api/rooms/${rCreate.body.code}/action`, { playerId: rJoin.body.playerId, action: { type: 'pick', ans: 2 } });
+    assert.strictEqual(rAction.status, 200);
+    assert.strictEqual(rAction.body.ok, true);
+
+    const rMissing = await call('POST', '/api/rooms/ZZZZZ/join', { name: 'Kimse' });
+    assert.strictEqual(rMissing.status, 404);
+
+    console.log('✔ Tüm üyelik, profil, sıralama ve 2 kişilik oda API testleri geçti.');
   } finally {
     if (hadDb) fs.writeFileSync(dbFile, backup, 'utf8');
     else if (fs.existsSync(dbFile)) fs.unlinkSync(dbFile);

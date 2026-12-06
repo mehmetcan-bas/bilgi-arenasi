@@ -926,6 +926,110 @@ input { font: inherit; }
 @media (hover: hover) { .md-num:hover { background: var(--surface-hover); border-color: var(--on-surface-muted); } }
 .md-erase { color: var(--on-surface-muted); }
 
+/* ---------- 2 Kişilik Oyunlar (Düello & Bil Fethet) ---------- */
+:root { --p2: #38BDF8; --p2-soft: rgba(56, 189, 248, .12); }
+
+.duel-inputs { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+@media (max-width: 440px) { .duel-inputs { grid-template-columns: 1fr; } }
+.duel-sep { margin: 12px 0; }
+.room-box {
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+  padding: 18px; text-align: center; margin-top: 8px;
+}
+.room-code-row { display: flex; align-items: center; justify-content: center; gap: 12px; margin: 10px 0 8px; }
+.room-code {
+  font-family: var(--font-mono); font-size: 2rem; font-weight: 700; letter-spacing: .16em;
+  color: var(--accent); padding-left: .16em;
+}
+
+.duel-bar {
+  display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; gap: 8px;
+  padding: 10px 12px; margin-bottom: 12px;
+  background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg);
+}
+.duel-side {
+  display: flex; align-items: center; gap: 8px; min-width: 0;
+  padding: 5px 8px; border-radius: var(--r-md); border: 1px solid transparent;
+  transition: border-color .15s, background .15s;
+}
+.duel-p2 { justify-content: flex-end; text-align: right; }
+.duel-dot { width: 8px; height: 8px; border-radius: 50%; flex-shrink: 0; background: var(--accent); }
+.duel-p2 .duel-dot { background: var(--p2); }
+.duel-n { font-size: 13px; font-weight: 500; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; color: var(--on-surface-muted); }
+.duel-s { font-family: var(--font-mono); font-size: 16px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.duel-p1.turn { border-color: rgba(199, 255, 77, .45); background: var(--accent-soft); }
+.duel-p2.turn { border-color: rgba(56, 189, 248, .45); background: var(--p2-soft); }
+.duel-side.turn .duel-n { color: var(--on-surface); font-weight: 600; }
+.duel-mid { font-family: var(--font-mono); font-size: 12px; color: var(--on-surface-faint); white-space: nowrap; }
+
+.duel-res-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; width: 100%; margin-bottom: 12px; }
+.duel-res-card {
+  display: flex; flex-direction: column; align-items: center; gap: 4px;
+  padding: 16px 12px; border-radius: var(--r-lg); background: var(--surface); border: 1px solid var(--border);
+}
+.duel-res-card.p1.winner { border-color: rgba(199, 255, 77, .55); background: var(--accent-soft); }
+.duel-res-card.p2.winner { border-color: rgba(56, 189, 248, .55); background: var(--p2-soft); }
+.duel-res-name { font-size: 14px; font-weight: 600; }
+.duel-res-score { font-family: var(--font-mono); font-size: 2rem; font-weight: 600; line-height: 1.1; }
+.duel-res-card small { font-size: 12px; color: var(--on-surface-muted); }
+
+/* Bil & Fethet haritası */
+.conquer-map {
+  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
+  margin-bottom: 10px;
+}
+.cq-cell {
+  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
+  text-align: left; padding: 9px 10px; min-height: 62px;
+  border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border);
+  transition: border-color .12s, background .12s, opacity .12s;
+}
+.cq-cell:disabled { cursor: default; }
+.cq-cell.cq-p1 { background: var(--accent-soft); border-color: rgba(199, 255, 77, .45); }
+.cq-cell.cq-p2 { background: var(--p2-soft); border-color: rgba(56, 189, 248, .45); }
+.cq-cell.cq-can:not(:disabled) { border-color: var(--on-surface); cursor: pointer; }
+@media (hover: hover) { .cq-cell.cq-can:not(:disabled):hover { background: var(--surface-hover); } }
+.cq-cell.cq-target { box-shadow: 0 0 0 2px var(--on-surface); }
+.cq-name { font-size: 12px; font-weight: 600; line-height: 1.25; }
+.cq-meta { font-family: var(--font-mono); font-size: 11px; color: var(--on-surface-muted); margin-top: 4px; }
+.cq-cell.cq-p1 .cq-meta { color: var(--accent); }
+.cq-cell.cq-p2 .cq-meta { color: var(--p2); }
+.cq-banner { text-align: center; font-size: 13px; color: var(--on-surface-muted); margin-bottom: 10px; min-height: 1.4em; }
+
+/* Zil yarışı & Bölünmüş matematik düellosu */
+.buzzer-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+.buzzer-btn {
+  display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px;
+  padding: 16px 10px; border-radius: var(--r-lg); font-weight: 600; font-size: 15px;
+  background: var(--surface-raised); border: 1px solid var(--border-strong);
+  transition: transform .08s, border-color .12s, background .12s;
+}
+.buzzer-btn:active:not(:disabled) { transform: scale(.97); }
+.buzzer-btn.p1 { border-color: rgba(199, 255, 77, .55); color: var(--accent); }
+.buzzer-btn.p2 { border-color: rgba(56, 189, 248, .55); color: var(--p2); }
+.buzzer-btn small { font-family: var(--font-mono); font-size: 11px; color: var(--on-surface-muted); font-weight: 400; }
+.buzzer-btn:disabled { opacity: .3; cursor: default; }
+
+.split-duel { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+.split-col { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 10px; }
+.split-col.p1 { border-top: 2px solid var(--accent); }
+.split-col.p2 { border-top: 2px solid var(--p2); }
+.split-head { display: flex; justify-content: space-between; align-items: center; font-size: 13px; font-weight: 600; margin-bottom: 8px; }
+.split-opts { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+.split-btn {
+  height: 52px; border-radius: var(--r-md); background: var(--surface-raised); border: 1px solid var(--border-strong);
+  font-family: var(--font-mono); font-size: 1.15rem; font-weight: 600; color: var(--on-surface);
+  transition: background .1s, border-color .1s;
+}
+.split-btn:active:not(:disabled) { transform: translateY(1px); }
+.split-btn.correct { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+.split-btn.wrong { background: var(--error-soft); border-color: var(--error); color: var(--error); }
+.split-btn:disabled { opacity: .5; cursor: default; }
+
+/* Passaparola Düellosu harf sahipleri */
+.pp-letter.p1 { background: var(--accent); border-color: var(--accent); color: var(--neutral); }
+.pp-letter.p2 { background: var(--p2); border-color: var(--p2); color: var(--neutral); }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

@@ -16,16 +16,24 @@
     truefalse: 'speed',
     math: 'speed',
     mathdoku: 'speed',
+    conquer: 'duel',
+    trivia_duel: 'duel',
+    math_duel: 'duel',
+    flags_duel: 'duel',
+    hangman_duel: 'duel',
+    passaparola_duel: 'duel',
   };
 
   const CAT_LABELS = {
     word: 'Kelime',
     trivia: 'Bilgi & Kültür',
     speed: 'Hız & Sayısal',
+    duel: '2 Kişilik',
   };
 
   const CAT_CHIPS = [
     ['all', 'Tümü'],
+    ['duel', '2 Kişilik'],
     ['word', 'Kelime'],
     ['trivia', 'Bilgi & Kültür'],
     ['speed', 'Hız & Sayısal'],

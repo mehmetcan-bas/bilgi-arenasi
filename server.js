@@ -87,6 +87,43 @@ function json(res, status, obj) {
   res.end(JSON.stringify(obj));
 }
 
+const rooms = new Map();
+const ROOM_CHARS = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+
+function makeRoomCode() {
+  for (let t = 0; t < 20; t++) {
+    let code = '';
+    for (let i = 0; i < 5; i++) code += ROOM_CHARS[crypto.randomInt(ROOM_CHARS.length)];
+    if (!rooms.has(code)) return code;
+  }
+  return crypto.randomBytes(3).toString('hex').toUpperCase().slice(0, 5);
+}
+
+function pubPlayers(room) {
+  return room.players.map((pl) => ({ name: pl.name, seat: pl.seat }));
+}
+
+function sendSse(client, eventName, data) {
+  client.write(`event: ${eventName}\ndata: ${JSON.stringify(data)}\n\n`);
+}
+
+function broadcastRoom(room, eventName, data) {
+  for (const client of room.clients) {
+    try { sendSse(client, eventName, data); } catch (e) { room.clients.delete(client); }
+  }
+}
+
+const roomSweep = setInterval(() => {
+  const cutoff = Date.now() - 30 * 60 * 1000;
+  for (const [code, room] of rooms.entries()) {
+    if (room.updatedAt < cutoff) {
+      for (const client of room.clients) { try { client.end(); } catch (e) {} }
+      rooms.delete(code);
+    }
+  }
+}, 5 * 60 * 1000);
+if (roomSweep.unref) roomSweep.unref();
+
 async function handleApi(req, res, urlObj) {
   const p = urlObj.pathname;
 
@@ -220,6 +257,84 @@ async function handleApi(req, res, urlObj) {
     saveDB();
     const idx = db.scores[gameId].findIndex((r) => r.id === rec.id);
     return json(res, 201, { record: rec, rank: idx >= 0 ? idx + 1 : null });
+  }
+
+  if (p === '/api/rooms' && req.method === 'POST') {
+    const body = await readBody(req);
+    const code = makeRoomCode();
+    const playerId = 'p_' + crypto.randomBytes(6).toString('hex');
+    const name = String(body.name || 'Oyuncu 1').trim().slice(0, 20) || 'Oyuncu 1';
+    const room = {
+      code,
+      gameId: String(body.gameId || '').slice(0, 40),
+      config: body.config && typeof body.config === 'object' ? body.config : {},
+      players: [{ id: playerId, name, seat: 0 }],
+      state: null,
+      clients: new Set(),
+      updatedAt: Date.now(),
+    };
+    rooms.set(code, room);
+    return json(res, 201, { code, playerId, seat: 0, players: pubPlayers(room) });
+  }
+
+  const rm = p.match(/^\/api\/rooms\/([A-Z0-9]{4,8})\/(join|events|state|action)$/i);
+  if (rm) {
+    const room = rooms.get(rm[1].toUpperCase());
+    const sub = rm[2].toLowerCase();
+    if (!room) return json(res, 404, { error: 'Oda bulunamadı.' });
+
+    if (sub === 'join' && req.method === 'POST') {
+      const body = await readBody(req);
+      if (room.players.length >= 2) return json(res, 409, { error: 'Bu oda dolu.' });
+      const playerId = 'p_' + crypto.randomBytes(6).toString('hex');
+      const name = String(body.name || 'Oyuncu 2').trim().slice(0, 20) || 'Oyuncu 2';
+      room.players.push({ id: playerId, name, seat: 1 });
+      room.updatedAt = Date.now();
+      const players = pubPlayers(room);
+      broadcastRoom(room, 'join', { players });
+      return json(res, 200, { code: room.code, gameId: room.gameId, config: room.config, playerId, seat: 1, players });
+    }
+
+    if (sub === 'events' && req.method === 'GET') {
+      const pid = urlObj.searchParams.get('playerId') || '';
+      if (!room.players.some((pl) => pl.id === pid)) return json(res, 403, { error: 'Odaya erişim yetkisi yok.' });
+      res.writeHead(200, {
+        'Content-Type': 'text/event-stream; charset=utf-8',
+        'Cache-Control': 'no-cache',
+        'Connection': 'keep-alive',
+      });
+      room.clients.add(res);
+      room.updatedAt = Date.now();
+      try { sendSse(res, 'sync', { players: pubPlayers(room), state: room.state }); } catch (e) {}
+      const ping = setInterval(() => {
+        try { res.write(': ping\n\n'); } catch (e) { clearInterval(ping); room.clients.delete(res); }
+      }, 20000);
+      if (ping.unref) ping.unref();
+      req.on('close', () => {
+        clearInterval(ping);
+        room.clients.delete(res);
+      });
+      return;
+    }
+
+    if (sub === 'state' && req.method === 'POST') {
+      const body = await readBody(req);
+      const pl = room.players.find((x) => x.id === body.playerId);
+      if (!pl) return json(res, 403, { error: 'Yetkisiz oyuncu.' });
+      room.state = body.state;
+      room.updatedAt = Date.now();
+      broadcastRoom(room, 'state', { state: room.state, seat: pl.seat });
+      return json(res, 200, { ok: true });
+    }
+
+    if (sub === 'action' && req.method === 'POST') {
+      const body = await readBody(req);
+      const pl = room.players.find((x) => x.id === body.playerId);
+      if (!pl) return json(res, 403, { error: 'Yetkisiz oyuncu.' });
+      room.updatedAt = Date.now();
+      broadcastRoom(room, 'action', { seat: pl.seat, action: body.action });
+      return json(res, 200, { ok: true });
+    }
   }
 
   return json(res, 404, { error: 'Endpoint bulunamadı.' });
