@@ -1,0 +1,14 @@
+# Runtime data & local database
+data/*.json
+data/*.db
+data/*.sqlite*
+
+# Dependencies & environment
+node_modules/
+.env
+.env.local
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.log

@@ -1,0 +1,254 @@
+/*
+ * Bilgi Arenası Sunucusu (sıfır harici bağımlılık)
+ * - Statik dosyaları sunar (http://localhost:8080)
+ * - Üyelik (/api/auth/register, /api/auth/login, /api/auth/me)
+ * - Profil & Başarım senkronizasyonu (/api/profile, /api/profile/sync)
+ * - Sadece üyelere açık sıralama (/api/scores)
+ * Veriler data/db.json dosyasında saklanır.
+ */
+const http = require('http');
+const fs = require('fs');
+const path = require('path');
+const crypto = require('crypto');
+
+const PORT = process.env.PORT || 8080;
+const ROOT = __dirname;
+const DB_DIR = path.join(ROOT, 'data');
+const DB_FILE = path.join(DB_DIR, 'db.json');
+
+const TYPES = {
+  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
+  '.json': 'application/json; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.ico': 'image/x-icon',
+};
+
+function loadDB() {
+  try {
+    if (fs.existsSync(DB_FILE)) return JSON.parse(fs.readFileSync(DB_FILE, 'utf8'));
+  } catch (e) { console.error('DB okuma hatası:', e.message); }
+  return { users: {}, sessions: {}, scores: {} };
+}
+
+let db = loadDB();
+function saveDB() {
+  if (!fs.existsSync(DB_DIR)) fs.mkdirSync(DB_DIR, { recursive: true });
+  fs.writeFileSync(DB_FILE, JSON.stringify(db, null, 2), 'utf8');
+}
+
+function hashPassword(password, salt) {
+  salt = salt || crypto.randomBytes(16).toString('hex');
+  const hash = crypto.scryptSync(String(password), salt, 64).toString('hex');
+  return `${salt}:${hash}`;
+}
+
+function verifyPassword(password, stored) {
+  const [salt, orig] = String(stored || '').split(':');
+  if (!salt || !orig) return false;
+  const hash = crypto.scryptSync(String(password), salt, 64);
+  const origBuf = Buffer.from(orig, 'hex');
+  return hash.length === origBuf.length && crypto.timingSafeEqual(hash, origBuf);
+}
+
+function publicUser(u) {
+  return {
+    id: u.id,
+    username: u.username,
+    avatar: u.avatar || '🧠',
+    xp: u.xp || 0,
+    stats: u.stats || { played: 0, wins: 0, totalScore: 0, winStreak: 0, bestWinStreak: 0, gamesPlayed: [] },
+    achievements: u.achievements || {},
+    createdAt: u.createdAt,
+  };
+}
+
+function getAuthUser(req) {
+  const h = req.headers.authorization || '';
+  const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+  if (!token || !db.sessions[token]) return null;
+  const uid = db.sessions[token];
+  return db.users[uid] || null;
+}
+
+function readBody(req) {
+  return new Promise((resolve, reject) => {
+    let data = '';
+    req.on('data', (chunk) => {
+      data += chunk;
+      if (data.length > 1e5) { req.destroy(); reject(new Error('İstek çok büyük')); }
+    });
+    req.on('end', () => {
+      try { resolve(data ? JSON.parse(data) : {}); } catch (e) { reject(new Error('Geçersiz JSON')); }
+    });
+  });
+}
+
+function json(res, status, obj) {
+  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.end(JSON.stringify(obj));
+}
+
+async function handleApi(req, res, urlObj) {
+  const p = urlObj.pathname;
+
+  if (p === '/api/health' && req.method === 'GET') {
+    return json(res, 200, { ok: true });
+  }
+
+  if (p === '/api/auth/register' && req.method === 'POST') {
+    const body = await readBody(req);
+    const username = String(body.username || '').trim();
+    const password = String(body.password || '');
+    const avatar = String(body.avatar || '🧠').slice(0, 4);
+    if (username.length < 3 || username.length > 20) return json(res, 400, { error: 'Kullanıcı adı 3–20 karakter olmalıdır.' });
+    if (!/^[a-zA-Z0-9çğıöşüÇĞİÖŞÜ_ -]+$/.test(username)) return json(res, 400, { error: 'Kullanıcı adı sadece harf, rakam ve _ içerebilir.' });
+    if (password.length < 4) return json(res, 400, { error: 'Şifre en az 4 karakter olmalıdır.' });
+
+    const key = username.toLocaleLowerCase('tr-TR');
+    if (Object.values(db.users).some((u) => u.usernameLower === key)) {
+      return json(res, 409, { error: 'Bu kullanıcı adı zaten alınmış.' });
+    }
+    const id = 'u_' + crypto.randomBytes(8).toString('hex');
+    const now = new Date().toISOString();
+    const user = {
+      id,
+      username,
+      usernameLower: key,
+      passwordHash: hashPassword(password),
+      avatar,
+      xp: 50,
+      stats: { played: 0, wins: 0, totalScore: 0, winStreak: 0, bestWinStreak: 0, gamesPlayed: [] },
+      achievements: { member_club: now },
+      createdAt: now,
+    };
+    db.users[id] = user;
+    const token = crypto.randomBytes(24).toString('hex');
+    db.sessions[token] = id;
+    saveDB();
+    return json(res, 201, { token, user: publicUser(user) });
+  }
+
+  if (p === '/api/auth/login' && req.method === 'POST') {
+    const body = await readBody(req);
+    const key = String(body.username || '').trim().toLocaleLowerCase('tr-TR');
+    const password = String(body.password || '');
+    const user = Object.values(db.users).find((u) => u.usernameLower === key);
+    if (!user || !verifyPassword(password, user.passwordHash)) {
+      return json(res, 401, { error: 'Kullanıcı adı veya şifre hatalı.' });
+    }
+    const token = crypto.randomBytes(24).toString('hex');
+    db.sessions[token] = user.id;
+    saveDB();
+    return json(res, 200, { token, user: publicUser(user) });
+  }
+
+  if (p === '/api/auth/logout' && req.method === 'POST') {
+    const h = req.headers.authorization || '';
+    const token = h.startsWith('Bearer ') ? h.slice(7).trim() : '';
+    if (token && db.sessions[token]) { delete db.sessions[token]; saveDB(); }
+    return json(res, 200, { ok: true });
+  }
+
+  if (p === '/api/auth/me' && req.method === 'GET') {
+    const user = getAuthUser(req);
+    if (!user) return json(res, 401, { error: 'Oturum bulunamadı.' });
+    return json(res, 200, { user: publicUser(user) });
+  }
+
+  if (p === '/api/profile' && req.method === 'PATCH') {
+    const user = getAuthUser(req);
+    if (!user) return json(res, 401, { error: 'Giriş yapmalısınız.' });
+    const body = await readBody(req);
+    if (body.avatar) user.avatar = String(body.avatar).slice(0, 4);
+    saveDB();
+    return json(res, 200, { user: publicUser(user) });
+  }
+
+  if (p === '/api/profile/sync' && req.method === 'POST') {
+    const user = getAuthUser(req);
+    if (!user) return json(res, 401, { error: 'Giriş yapmalısınız.' });
+    const body = await readBody(req);
+    if (typeof body.xp === 'number' && body.xp >= user.xp) user.xp = Math.round(body.xp);
+    if (body.stats && typeof body.stats === 'object') user.stats = body.stats;
+    if (body.achievements && typeof body.achievements === 'object') {
+      user.achievements = Object.assign({}, user.achievements, body.achievements);
+    }
+    saveDB();
+    return json(res, 200, { user: publicUser(user) });
+  }
+
+  if (p === '/api/scores' && req.method === 'GET') {
+    const gameId = urlObj.searchParams.get('gameId') || '';
+    const limit = Math.min(50, Math.max(1, parseInt(urlObj.searchParams.get('limit') || '10', 10)));
+    const list = (db.scores[gameId] || []).slice(0, limit).map((r) => {
+      const u = db.users[r.userId];
+      return {
+        id: r.id,
+        userId: r.userId,
+        name: u ? u.username : r.name,
+        avatar: u ? u.avatar : (r.avatar || '🧠'),
+        xp: u ? u.xp : 0,
+        score: r.score,
+        detail: r.detail,
+        date: r.date,
+      };
+    });
+    return json(res, 200, { scores: list });
+  }
+
+  if (p === '/api/scores' && req.method === 'POST') {
+    const user = getAuthUser(req);
+    if (!user) return json(res, 401, { error: 'Sıralamaya girmek için üye girişi yapmalısınız.' });
+    const body = await readBody(req);
+    const gameId = String(body.gameId || '').trim();
+    const score = Math.max(0, Math.round(Number(body.score) || 0));
+    const detail = String(body.detail || '').slice(0, 60);
+    if (!gameId) return json(res, 400, { error: 'gameId gerekli.' });
+
+    const list = db.scores[gameId] || [];
+    const rec = {
+      id: Date.now() + '-' + crypto.randomBytes(3).toString('hex'),
+      userId: user.id,
+      name: user.username,
+      avatar: user.avatar,
+      score,
+      detail,
+      date: new Date().toISOString(),
+    };
+    list.push(rec);
+    list.sort((a, b) => b.score - a.score);
+    db.scores[gameId] = list.slice(0, 50);
+    saveDB();
+    const idx = db.scores[gameId].findIndex((r) => r.id === rec.id);
+    return json(res, 201, { record: rec, rank: idx >= 0 ? idx + 1 : null });
+  }
+
+  return json(res, 404, { error: 'Endpoint bulunamadı.' });
+}
+
+const server = http.createServer(async (req, res) => {
+  const urlObj = new URL(req.url, `http://${req.headers.host || 'localhost'}`);
+  if (urlObj.pathname.startsWith('/api/')) {
+    try { await handleApi(req, res, urlObj); } catch (e) { json(res, 400, { error: e.message || 'Sunucu hatası' }); }
+    return;
+  }
+
+  let p = decodeURIComponent(urlObj.pathname);
+  if (p.endsWith('/')) p += 'index.html';
+  const file = path.normalize(path.join(ROOT, p));
+  if (!file.startsWith(ROOT) || file.startsWith(DB_DIR)) { res.writeHead(403); return res.end(); }
+  fs.readFile(file, (err, data) => {
+    if (err) { res.writeHead(404); return res.end('Bulunamadı'); }
+    res.writeHead(200, {
+      'Content-Type': TYPES[path.extname(file)] || 'application/octet-stream',
+      'Cache-Control': 'no-store, no-cache, must-revalidate',
+      'Pragma': 'no-cache',
+      'Expires': '0',
+    });
+    res.end(data);
+  });
+});
+
+if (require.main === module) {
+  server.listen(PORT, () => console.log(`Bilgi Arenası çalışıyor: http://localhost:${PORT}`));
+}
+
+module.exports = { server, handleApi };
