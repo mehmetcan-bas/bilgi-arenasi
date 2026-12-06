@@ -1,4 +1,4 @@
-/* Uygulama kabuğu: ekran yönetimi, Crazy Games Dark shell, arama & kategori filtreleri, üyelik/profil, başarımlar, sıralama, ayarlar */
+/* Uygulama kabuğu: ekran yönetimi, arama & kategori filtreleri, üyelik/profil, başarımlar, sıralama, ayarlar */
 (function () {
   const games = [];
   let root, current = null; // current: { destroy }
@@ -17,11 +17,17 @@
     math: 'speed',
   };
 
+  const CAT_LABELS = {
+    word: 'Kelime',
+    trivia: 'Bilgi & Kültür',
+    speed: 'Hız & Sayısal',
+  };
+
   const CAT_CHIPS = [
-    ['all', '🔥 Tümü'],
-    ['word', '🔤 Kelime Oyunları'],
-    ['trivia', '🧠 Bilgi & Kültür'],
-    ['speed', '⚡ Hız & Sayısal'],
+    ['all', 'Tümü'],
+    ['word', 'Kelime'],
+    ['trivia', 'Bilgi & Kültür'],
+    ['speed', 'Hız & Sayısal'],
   ];
 
   const App = {
@@ -48,10 +54,10 @@
           .then((reg) => reg.update().catch(() => {}))
           .catch(() => {});
       }
-      if (location.protocol.startsWith('http')) {
+      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
         fetch('/api/health', { cache: 'no-store' })
           .then((r) => { if (!r.ok) throw new Error(); })
-          .catch(() => this.toast('⚠️ Sunucu kapalı görünüyor (çevrimdışı önbellek)', 3500));
+          .catch(() => this.toast('Sunucu bağlantısı yok (çevrimdışı mod)', 3000));
       }
       await AuthService.init();
       this.home();
@@ -78,35 +84,36 @@
       const prog = Achievements.getProgress();
       const lvl = Profile.getLevelInfo(prog.xp);
       const navItems = [
-        ['home', '🎮', 'Oyunlar'],
-        ['scores', '🏆', 'Sıralama'],
-        ['profile', '👤', 'Profil'],
-        ['settings', '⚙️', 'Ayarlar'],
+        ['home', Icons.svg('games', 18), 'Oyunlar'],
+        ['scores', Icons.svg('trophy', 18), 'Sıralama'],
+        ['profile', Icons.svg('user', 18), 'Profil'],
+        ['settings', Icons.svg('sliders', 18), 'Ayarlar'],
       ];
 
       const utilLeft = opts.search
         ? `<div class="search-wrap">
-             <span class="search-icon">🔍</span>
+             <span class="search-icon">${Icons.svg('search', 16)}</span>
              <input class="search-input" id="gsearch" type="search" placeholder="Oyun ara..." autocomplete="off">
            </div>`
         : `<h1 class="util-title">${U.esc(opts.title || 'Bilgi Arenası')}</h1>`;
 
       const userChip = `<button class="user-chip ${loggedIn ? '' : 'guest'}" data-nav="profile">
-        <span>${Profile.getAvatar()}</span>
-        <span>${loggedIn ? `${U.esc(Profile.getName())} · Sv.${lvl.level}` : 'Giriş Yap'}</span>
+        <span class="uc-av">${loggedIn ? Profile.getAvatar() : Icons.svg('user', 15)}</span>
+        <span>${loggedIn ? U.esc(Profile.getName()) : 'Giriş Yap'}</span>
+        ${loggedIn ? `<span class="uc-lvl">Sv.${lvl.level}</span>` : ''}
       </button>`;
 
       const el = this.render(`
         <div class="app-shell">
           <aside class="sidebar">
             <div class="sb-brand">
-              <div class="sb-logo">🧠</div>
+              <div class="sb-logo">BA</div>
               <b>Bilgi Arenası</b>
             </div>
             <nav class="sb-nav">
               ${navItems.map(([id, icon, label]) => `
                 <button class="sb-item ${activeNav === id ? 'active' : ''}" data-nav="${id}">
-                  <span>${icon}</span><span>${label}</span>
+                  ${icon}<span>${label}</span>
                 </button>`).join('')}
             </nav>
           </aside>
@@ -133,7 +140,7 @@
 
     header(title, opts = {}) {
       return `<header class="topbar">
-        <button class="icon-btn" data-act="back" aria-label="Geri">←</button>
+        <button class="icon-btn" data-act="back" aria-label="Geri">${Icons.svg('back', 18)}</button>
         <h1>${U.esc(title)}</h1>
         <div class="topbar-right">${opts.right || ''}</div>
       </header>`;
@@ -153,20 +160,17 @@
       if (!fromPop && history.state && !history.state.home) history.back();
 
       const bests = await Promise.all(games.map((g) => ScoreService.best(g.id)));
-      const featured = games[0] || { id: 'passaparola', name: 'Passaparola', icon: '🔤', desc: 'Harf çarkındaki tüm soruları süre bitmeden bil!', colors: ['#7361FF', '#4338CA'] };
 
       const contentHtml = `
-        <section class="hero-promo" style="--c1:${featured.colors[0]};--c2:${featured.colors[1]}">
-          <div class="hero-copy">
-            <span class="hero-badge">⚡ Öne Çıkan Oyun</span>
-            <h2>${U.esc(featured.name)}</h2>
-            <p>${U.esc(featured.desc)}</p>
-            <div class="hero-actions">
-              <button class="btn primary" data-game="${featured.id}">▶ Hemen Oyna</button>
-              <button class="btn tertiary" data-nav="scores">Sıralamayı Gör →</button>
-            </div>
+        <section class="page-head">
+          <div>
+            <h2>Bilgi Arenası</h2>
+            <p>Kelime, genel kültür, coğrafya ve hız oyunları. İstediğin oyuna hemen başla.</p>
           </div>
-          <div class="hero-art">${featured.icon}</div>
+          <div class="page-stats">
+            <div><b>${games.length}</b><span>Oyun</span></div>
+            <div><b>7.648</b><span>Soru ve kelime</span></div>
+          </div>
         </section>
 
         <div class="cat-chips">
@@ -174,20 +178,19 @@
         </div>
 
         <div class="section-head">
-          <h3>Tüm Oyunlar (${games.length})</h3>
+          <h3>Oyunlar (${games.length})</h3>
         </div>
 
         <div class="game-grid">
           ${games.map((g, i) => `
-            <button class="game-card" data-game="${g.id}" data-cat="${GAME_CATS[g.id] || 'trivia'}" data-title="${U.esc(U.fold(g.name + ' ' + g.desc))}" style="--c1:${g.colors[0]};--c2:${g.colors[1]}">
-              <div class="gc-thumb">
-                <span class="gc-icon">${g.icon}</span>
-                ${bests[i] ? `<span class="gc-best">🏆 ${U.formatNumber(bests[i])}</span>` : ''}
-              </div>
-              <div class="gc-meta">
-                <span class="gc-name">${U.esc(g.name)}</span>
-                <span class="gc-desc">${U.esc(g.desc)}</span>
-              </div>
+            <button class="game-card" data-game="${g.id}" data-cat="${GAME_CATS[g.id] || 'trivia'}" data-title="${U.esc(U.fold(g.name + ' ' + g.desc))}" style="--gc:${g.colors[0]}">
+              <span class="gc-icon">${Icons.game(g.id, 20)}</span>
+              <span class="gc-name">${U.esc(g.name)}</span>
+              <span class="gc-desc">${U.esc(g.desc)}</span>
+              <span class="gc-foot">
+                <span>${CAT_LABELS[GAME_CATS[g.id]] || 'Bilgi'}</span>
+                ${bests[i] ? `<span class="gc-best">En iyi <b>${U.formatNumber(bests[i])}</b></span>` : '<span>Oyna</span>'}
+              </span>
             </button>`).join('')}
         </div>
         <p class="empty" id="gempty" style="display:none">Aradığın kriterde oyun bulunamadı.</p>
@@ -246,17 +249,17 @@
       const unlockedCount = Object.keys(unlocked).length;
 
       const achHtml = `
-        <h3 class="section-title">🏅 Başarımlar (${unlockedCount}/${Achievements.LIST.length})</h3>
+        <h3 class="section-title">Başarımlar <span>${unlockedCount}/${Achievements.LIST.length}</span></h3>
         <div class="ach-grid">
           ${Achievements.LIST.map((a) => {
             const done = !!unlocked[a.id];
             return `<div class="ach-card ${done ? 'unlocked' : 'locked'}">
-              <div class="ach-icon">${done ? a.icon : '🔒'}</div>
+              <div class="ach-icon">${done ? Icons.ach(a.id, 18) : Icons.svg('lock', 16)}</div>
               <div class="ach-body">
                 <b>${U.esc(a.name)}</b>
                 <small>${U.esc(a.desc)}</small>
-                <span class="ach-xp">${done ? '✔ Açıldı' : `+${a.xp} XP`}</span>
               </div>
+              <span class="ach-xp">${done ? 'Açıldı' : `+${a.xp} XP`}</span>
             </div>`;
           }).join('')}
         </div>`;
@@ -268,7 +271,7 @@
             <div class="ph-avatar">${pickAvatar}</div>
             <div class="ph-meta">
               <h2>${U.esc(Profile.getName())}</h2>
-              <div class="lvl-row"><span class="lvl-pill">Seviye ${lvl.level}</span><span class="muted small">${lvl.current} / ${lvl.needed} XP</span></div>
+              <div class="lvl-row"><span class="lvl-pill">Seviye ${lvl.level}</span><span class="muted small num">${lvl.current} / ${lvl.needed} XP</span></div>
               <div class="xp-bar"><div style="width:${lvl.pct}%"></div></div>
             </div>
           </div>
@@ -289,7 +292,7 @@
 
           ${achHtml}
 
-          <button class="btn danger block" id="logout" style="margin-top:18px">🚪 Çıkış Yap</button>
+          <button class="btn danger block" id="logout" style="margin-top:18px">${Icons.svg('logout', 16)} Çıkış Yap</button>
         `, { title: 'Profil & Başarımlar' });
 
         el.querySelectorAll('[data-av]').forEach((b) => b.addEventListener('click', async () => {
@@ -311,13 +314,13 @@
       let chosenAv = Achievements.AVATARS[0];
       const el = this.renderShell('profile', `
         <div class="guest-notice">
-          <b>👤 Misafir Modundasın</b>
-          <p class="small muted">Misafir olarak tüm oyunları oynayabilirsin, ancak skorların genel sıralamada yer almaz. Üye olarak sıralamaya gir ve rozetlerini kalıcı olarak sakla!</p>
+          <b>Misafir Modu</b>
+          <p class="small muted">Tüm oyunları ücretsiz oynayabilirsin; ancak skorların genel sıralamada yer almaz. Üye olarak sıralamaya gir ve rozetlerini kalıcı olarak sakla.</p>
         </div>
 
         <div class="tabs" style="margin-top:4px">
-          <button class="tab ${authTab === 'login' ? 'active' : ''}" data-atab="login">🔑 Giriş Yap</button>
-          <button class="tab ${authTab === 'register' ? 'active' : ''}" data-atab="register">✨ Kayıt Ol</button>
+          <button class="tab ${authTab === 'login' ? 'active' : ''}" data-atab="login">Giriş Yap</button>
+          <button class="tab ${authTab === 'register' ? 'active' : ''}" data-atab="register">Kayıt Ol</button>
         </div>
 
         <form class="auth-card" id="authform">
@@ -362,7 +365,7 @@
           if (authTab === 'login') await AuthService.login(u, p);
           else await AuthService.register(u, p, chosenAv);
           Sound.win();
-          this.toast(authTab === 'login' ? `Hoş geldin, ${Profile.getName()}!` : 'Üyelik oluşturuldu! 🏅 Arena Üyesi açıldı!');
+          this.toast(authTab === 'login' ? `Hoş geldin, ${Profile.getName()}` : 'Üyelik oluşturuldu · Arena Üyesi açıldı');
           this.profile();
         } catch (err) {
           Sound.wrong();
@@ -379,24 +382,24 @@
 
       const el = this.renderShell('scores', `
         ${!me ? `<div class="guest-notice compact">
-          <span>🔒 Misafirler sıralamada yer almaz.</span>
+          <span>${Icons.svg('lock', 15)} Misafirler sıralamada yer almaz.</span>
           <button class="btn primary small" data-act="go-auth">Giriş Yap</button>
         </div>` : ''}
         <div class="tabs">
-          ${games.map((g) => `<button class="tab ${g.id === gid ? 'active' : ''}" data-tab="${g.id}">${g.icon} ${U.esc(g.name)}</button>`).join('')}
+          ${games.map((g) => `<button class="tab ${g.id === gid ? 'active' : ''}" data-tab="${g.id}">${Icons.game(g.id, 15)}<span>${U.esc(g.name)}</span></button>`).join('')}
         </div>
         ${list.length ? `<ol class="leaderboard">
           ${list.map((r, i) => {
             const lvl = Profile.getLevelInfo(r.xp || 0).level;
             const isMe = me && r.userId === me.id;
             return `<li class="${isMe ? 'is-me' : ''}">
-              <span class="lb-rank">${['🥇', '🥈', '🥉'][i] || i + 1}</span>
-              <span class="lb-av">${r.avatar || '🧠'}</span>
+              <span class="lb-rank">${i + 1}</span>
+              <span class="lb-av">${r.avatar || Icons.svg('user', 16)}</span>
               <span class="lb-name">${U.esc(r.name)} <span class="lvl-pill">Sv.${lvl}</span><small>${U.esc(r.detail)} · ${new Date(r.date).toLocaleDateString('tr-TR')}</small></span>
               <span class="lb-score">${U.formatNumber(r.score)}</span>
             </li>`;
           }).join('')}
-        </ol>` : `<p class="empty">Bu oyunda henüz üye skoru yok. İlk rekoru sen kır! 🚀</p>`}
+        </ol>` : `<p class="empty">Bu oyunda henüz üye skoru yok. İlk kaydı sen oluştur.</p>`}
       `, { title: 'Üye Sıralaması' });
 
       el.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { Sound.click(); this.scores(b.dataset.tab); }));
@@ -407,23 +410,32 @@
     settings() {
       this.cleanup();
       const s = Settings.get();
+      const loggedIn = AuthService.isLoggedIn();
       const el = this.renderShell('settings', `
-        <div class="guest-notice compact" style="margin-bottom:12px">
-          <span>${Profile.getAvatar()} <b>${U.esc(Profile.getName())}</b> (${AuthService.isLoggedIn() ? 'Üye' : 'Misafir'})</span>
+        <div class="guest-notice compact" style="margin-bottom:14px">
+          <span>${loggedIn ? Profile.getAvatar() : Icons.svg('user', 16)} <b>${U.esc(Profile.getName())}</b> · ${loggedIn ? 'Üye' : 'Misafir'}</span>
           <button class="btn ghost small" id="go-prof">Profil</button>
         </div>
-        <label class="switch-row"><span>🔊 Ses efektleri</span><input type="checkbox" id="snd" ${s.sound ? 'checked' : ''}></label>
-        <label class="switch-row"><span>📳 Titreşim</span><input type="checkbox" id="vib" ${s.vibration ? 'checked' : ''}></label>
+        <div class="settings-list">
+          <label class="switch-row">
+            <span>Ses efektleri<small>Doğru, yanlış ve buton sesleri</small></span>
+            <input type="checkbox" id="snd" ${s.sound ? 'checked' : ''}>
+          </label>
+          <label class="switch-row">
+            <span>Titreşim<small>Mobil cihazlarda dokunsal geri bildirim</small></span>
+            <input type="checkbox" id="vib" ${s.vibration ? 'checked' : ''}>
+          </label>
+        </div>
         <button class="btn primary block" id="save">Kaydet</button>
-        <button class="btn ghost block" id="clearcache">🔄 Önbelleği Temizle ve Yenile</button>
-        <p class="muted small center" style="margin-top:20px">Bilgi Arenası v1.5 · Crazy Games Dark</p>
+        <button class="btn ghost block" id="clearcache">${Icons.svg('reload', 16)} Önbelleği Temizle ve Yenile</button>
+        <p class="app-foot">Bilgi Arenası · v1.6</p>
       `, { title: 'Ayarlar' });
 
       el.querySelector('#go-prof').addEventListener('click', () => { Sound.click(); this.profile(); });
       el.querySelector('#save').addEventListener('click', () => {
         Settings.set({ sound: el.querySelector('#snd').checked, vibration: el.querySelector('#vib').checked });
         Sound.click();
-        this.toast('Kaydedildi ✔');
+        this.toast('Ayarlar kaydedildi');
         this.home();
       });
       el.querySelector('#clearcache').addEventListener('click', async () => {
@@ -442,7 +454,7 @@
       });
     },
 
-    async result({ gameId, score, title, emoji, stats = [], detail = '', win = true, extraHtml = '' }) {
+    async result({ gameId, score, title, stats = [], detail = '', win = true, extraHtml = '' }) {
       this.cleanup();
       const g = games.find((x) => x.id === gameId);
       const prevBest = await ScoreService.best(gameId);
@@ -454,35 +466,35 @@
 
       let rankBadge = '';
       if (sub.guest) {
-        rankBadge = `<div class="badge guest-badge">🔒 Misafir modu · Sıralamaya girmedi</div>`;
+        rankBadge = `<div class="badge guest-badge">${Icons.svg('lock', 13)} Misafir · Sıralamaya girmedi</div>`;
       } else if (isRecord) {
-        rankBadge = `<div class="badge gold">🏆 Yeni kişisel rekor!${sub.rank ? ` (Sıralama: ${sub.rank}.)` : ''}</div>`;
+        rankBadge = `<div class="badge gold">${Icons.svg('trophy', 13)} Yeni kişisel rekor${sub.rank ? ` · ${sub.rank}. sıra` : ''}</div>`;
       } else if (sub.rank) {
-        rankBadge = `<div class="badge">🏆 Genel Sıralama: ${sub.rank}.</div>`;
+        rankBadge = `<div class="badge">${Icons.svg('trophy', 13)} Genel sıralama: ${sub.rank}.</div>`;
       }
 
       const achUnlockHtml = achRes.newlyUnlocked.length
         ? `<div class="unlocked-banner">${achRes.newlyUnlocked.map((a) =>
-            `<div class="ub-item"><span>${a.icon}</span><div><b>Yeni Başarım: ${U.esc(a.name)}</b><small>+${a.xp} XP</small></div></div>`).join('')}</div>`
+            `<div class="ub-item"><span>${Icons.ach(a.id, 18)}</span><div><b>${U.esc(a.name)}</b><small>Yeni başarım · +${a.xp} XP</small></div></div>`).join('')}</div>`
         : '';
 
       const el = this.render(`
         <div class="result">
-          <div class="result-emoji">${emoji || (win ? '🎉' : '😅')}</div>
+          <div class="result-kicker">${Icons.game(gameId, 16)}<span>${U.esc(g ? g.name : '')}</span></div>
           <h2>${U.esc(title || 'Oyun bitti')}</h2>
           <div class="result-score">${U.formatNumber(score)}<small>puan</small></div>
           <div class="result-badges">
             ${rankBadge}
-            <div class="badge xp-badge">+${achRes.xpEarned} XP${achRes.levelUp ? ` · ⬆️ Seviye ${achRes.level}!` : ''}</div>
+            <div class="badge xp-badge">+${achRes.xpEarned} XP${achRes.levelUp ? ` · Seviye ${achRes.level}` : ''}</div>
           </div>
           ${achUnlockHtml}
           <div class="stats">${stats.map(([k, v]) => `<div class="stat"><b>${U.esc(v)}</b><span>${U.esc(k)}</span></div>`).join('')}</div>
           ${extraHtml}
           <div class="result-actions">
-            ${sub.guest ? '<button class="btn primary block" data-act="auth">🔑 Sıralamaya girmek için Giriş Yap / Kayıt Ol</button>' : ''}
-            <button class="btn ${sub.guest ? 'ghost' : 'primary'} block" data-act="again">🔁 Tekrar oyna</button>
-            <button class="btn secondary block" data-act="scores">🏆 Sıralama</button>
-            <button class="btn ghost block" data-act="home">🏠 Ana menü</button>
+            ${sub.guest ? `<button class="btn primary block span-2" data-act="auth">Sıralama için Giriş Yap / Kayıt Ol</button>` : ''}
+            <button class="btn ${sub.guest ? 'ghost' : 'primary'} block ${sub.guest ? '' : 'span-2'}" data-act="again">${Icons.svg('reload', 16)} Tekrar oyna</button>
+            <button class="btn ghost block" data-act="scores">${Icons.svg('trophy', 16)} Sıralama</button>
+            <button class="btn ghost block ${sub.guest ? 'span-2' : ''}" data-act="home">${Icons.svg('home', 16)} Ana menü</button>
           </div>
         </div>`, 'screen-result');
       const authBtn = el.querySelector('[data-act="auth"]');
@@ -528,8 +540,11 @@
     intro(game, rulesHtml, onStart, extraHtml = '') {
       const el = this.render(`
         ${this.header(game.name)}
-        <div class="content intro" style="--c1:${game.colors[0]};--c2:${game.colors[1]}">
-          <div class="intro-icon">${game.icon}</div>
+        <div class="content intro">
+          <div class="intro-head">
+            <div class="intro-icon" style="--gc:${game.colors[0]}">${Icons.game(game.id, 24)}</div>
+            <p>${U.esc(game.desc)}</p>
+          </div>
           <div class="rules">${rulesHtml}</div>
           ${extraHtml}
           <button class="btn primary block big" data-act="start">Başla</button>

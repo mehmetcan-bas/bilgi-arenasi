@@ -1,9 +1,11 @@
 /* Service worker: uygulamayı çevrimdışı da çalışır hale getirir.
  * Dosyaları değiştirdiğinde CACHE sürümünü artır ki kullanıcılar yeni sürümü alsın. */
-const CACHE = 'bilgi-arenasi-v10';
+const CACHE = 'bilgi-arenasi-v11';
 const ASSETS = [
   './', './index.html', './manifest.json', './css/style.css',
-  './js/core/utils.js', './js/core/storage.js', './js/core/achievements.js', './js/core/sound.js', './js/core/questions.js',
+  './fonts/geist-latin-wght-normal.woff2', './fonts/geist-latin-ext-wght-normal.woff2',
+  './fonts/geist-mono-latin-wght-normal.woff2', './fonts/geist-mono-latin-ext-wght-normal.woff2',
+  './js/core/utils.js', './js/core/icons.js', './js/core/storage.js', './js/core/achievements.js', './js/core/sound.js', './js/core/questions.js',
   './js/data/passaparola.js', './js/data/pp_1.js', './js/data/pp_2.js', './js/data/pp_3.js', './js/data/pp_4.js', './js/data/pp_5.js', './js/data/pp_6.js', './js/data/pp_7.js',
   './js/data/quiz.js', './js/data/truefalse.js', './js/data/words.js', './js/data/millionaire.js',
   './js/data/flags.js', './js/data/maps.js', './js/data/hangman.js', './js/data/wordle.js', './js/data/taboo.js', './js/data/timeline.js',

@@ -18,8 +18,8 @@
         </ul>`, () => play(app, duration, diff), `
         <div class="choice-title">Zorluk</div>
         <div class="choices" style="grid-template-columns:repeat(3,1fr);margin-bottom:8px">
-          ${[[1, '🟢 Kolay', 'Temel'], [2, '🟡 Orta', 'Kültür'], [3, '🔴 Zor', 'İleri']]
-            .map(([d, t, s]) => `<button class="choice ${d === diff ? 'active' : ''}" data-lv="${d}">${t}<small>${s}</small></button>`).join('')}
+          ${[[1, 'Kolay', 'Temel'], [2, 'Orta', 'Kültür'], [3, 'Zor', 'İleri']]
+            .map(([d, t, s]) => `<button class="choice ${d === diff ? 'active' : ''}" data-lv="${d}"><span class="diff" data-l="${d}"><i></i><i></i><i></i></span>${t}<small>${s}</small></button>`).join('')}
         </div>
         <div class="choice-title">Süre</div>
         <div class="choices">
@@ -47,7 +47,7 @@
     let idx = 0, finished = false;
 
     const el = app.render(`
-      ${app.header(game.name, { right: '<button class="icon-btn" id="pause" aria-label="Duraklat">⏸</button>' })}
+      ${app.header(game.name, { right: `<button class="icon-btn" id="pause" aria-label="Duraklat">${Icons.svg('pause', 16)}</button>` })}
       <div class="content">
         <div class="pp-wrap">
           ${items.map((it, i) => {
@@ -57,7 +57,7 @@
           }).join('')}
           <div class="pp-center">
             <div class="pp-time" id="time">${U.formatTime(duration)}</div>
-            <div class="pp-score"><span class="c">✔ <b id="cc">0</b></span><span class="w">✖ <b id="wc">0</b></span></div>
+            <div class="pp-score"><span class="c">${Icons.svg('check', 14)}<b id="cc">0</b></span><span class="w">${Icons.svg('x', 14)}<b id="wc">0</b></span></div>
           </div>
         </div>
         <div class="pp-q">
@@ -67,7 +67,7 @@
         <form class="answer-row" id="form" autocomplete="off">
           <input class="answer-input" id="ans" placeholder="Cevabın..." autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
           <button type="button" class="btn pass" id="pass">Pas</button>
-          <button type="submit" class="btn primary">✔</button>
+          <button type="submit" class="btn primary" aria-label="Gönder">${Icons.svg('check', 18)}</button>
         </form>
         <div class="feedback" id="fb"></div>
       </div>`);
@@ -87,7 +87,7 @@
 
     $('#pause').addEventListener('click', () => {
       timer.stop();
-      app.alert('⏸ Oyun duraklatıldı', 'Devam et', () => { if (!finished) { timer.start(); focusInput(); } });
+      app.alert('Oyun duraklatıldı', 'Devam et', () => { if (!finished) { timer.start(); focusInput(); } });
     });
 
     function focusInput() {
@@ -143,7 +143,7 @@
       if (U.isMatch(val, it.a)) {
         it.status = 'correct';
         Sound.correct(); U.vibrate(30);
-        feedback('Doğru! ✔', 'ok');
+        feedback('Doğru', 'ok');
       } else {
         it.status = 'wrong';
         Sound.wrong(); U.vibrate([80, 40, 80]);

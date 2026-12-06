@@ -12,9 +12,9 @@
     '7/12 · Zorlayıcı · Baraj',
     '8/12 · Zor',
     '9/12 · Çok Zor',
-    '10/12 · 🔥 Uzman',
-    '11/12 · 🔥 Usta',
-    '12/12 · 💎 Milyonluk Soru',
+    '10/12 · Uzman',
+    '11/12 · Usta',
+    '12/12 · Milyonluk Soru',
   ];
 
   const game = {
@@ -48,13 +48,13 @@
         <div class="prize-now" id="prize"></div>
         <div class="lifelines">
           <button class="lifeline" data-l="fifty">%50</button>
-          <button class="lifeline" data-l="audience">👥 Seyirci</button>
-          <button class="lifeline" data-l="phone">📞 Telefon</button>
+          <button class="lifeline" data-l="audience">${Icons.svg('users', 14)} Seyirci</button>
+          <button class="lifeline" data-l="phone">${Icons.svg('phone', 14)} Telefon</button>
         </div>
         <div class="question-card"><span class="qcat" id="qcat"></span><span id="qtext"></span></div>
         <div class="options" id="opts"></div>
         <div id="help"></div>
-        <button class="btn ghost block walk-btn" id="walk">🏳️ Çekil</button>
+        <button class="btn ghost block walk-btn" id="walk">Çekil</button>
       </div>`);
     const $ = (s) => el.querySelector(s);
     app.setCleanup(() => { clearTimeout(t1); clearTimeout(t2); });
@@ -85,7 +85,7 @@
         `<button class="option" data-k="${k}"><span class="key">${'ABCD'[k]}</span><span>${U.esc(o)}</span></button>`).join('');
       $('#opts').querySelectorAll('.option').forEach((b) => b.addEventListener('click', () => choose(+b.dataset.k)));
       $('#walk').disabled = i === 0;
-      $('#walk').textContent = i === 0 ? '🏳️ Çekil' : `🏳️ Çekil (${U.formatNumber(PRIZES[i - 1])} puanla)`;
+      $('#walk').textContent = i === 0 ? 'Çekil' : `Çekil (${U.formatNumber(PRIZES[i - 1])} puanla)`;
     }
 
     function choose(k) {
@@ -154,7 +154,7 @@
         const right = Math.random() < accuracy;
         const pick = right ? q.a : U.shuffle(visible.filter((k) => k !== q.a))[0] ?? q.a;
         const sure = right && Math.random() < 0.7;
-        $('#help').innerHTML = `<div class="phone-msg">📞 "${sure ? 'Bundan eminim' : 'Tam emin değilim ama'}, bence cevap <b>${'ABCD'[pick]}</b>: ${U.esc(q.o[pick])}."</div>`;
+        $('#help').innerHTML = `<div class="phone-msg">"${sure ? 'Bundan eminim' : 'Tam emin değilim ama'}, bence cevap <b>${'ABCD'[pick]}</b>: ${U.esc(q.o[pick])}."</div>`;
       }
     }));
 

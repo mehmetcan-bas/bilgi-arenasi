@@ -35,7 +35,12 @@
     if (token) headers.Authorization = 'Bearer ' + token;
     const res = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
     const data = await res.json().catch(() => ({}));
-    if (!res.ok) throw new Error(data.error || 'Sunucu hatası');
+    if (!res.ok) {
+      if (res.status === 404 && !data.error) {
+        throw new Error('Üyelik ve sıralama yalnızca Node.js sunucu sürümünde aktiftir.');
+      }
+      throw new Error(data.error || 'Sunucu hatası');
+    }
     return data;
   }
 

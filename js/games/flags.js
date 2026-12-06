@@ -20,10 +20,10 @@
         </ul>`, () => play(app, mode), `
         <div class="choice-title">Oyun Modu</div>
         <div class="choices">
-          <button class="choice active" data-m="mix">🎲 Karışık<small>Bayrak, başkent & harita</small></button>
-          <button class="choice" data-m="map">🗺️ Harita Sınırları<small>Sınırdan ülke/bayrak</small></button>
-          <button class="choice" data-m="flag">🏳️ Bayraklar<small>Bayrak ↔ Ülke</small></button>
-          <button class="choice" data-m="capital">🏛️ Başkentler<small>Başkent ↔ Ülke</small></button>
+          <button class="choice active" data-m="mix">Karışık<small>Bayrak, başkent & harita</small></button>
+          <button class="choice" data-m="map">Harita Sınırları<small>Sınırdan ülke/bayrak</small></button>
+          <button class="choice" data-m="flag">Bayraklar<small>Bayrak ve ülke eşleştirme</small></button>
+          <button class="choice" data-m="capital">Başkentler<small>Başkent ve ülke eşleştirme</small></button>
         </div>`);
       el.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
         Sound.click();
@@ -199,13 +199,13 @@
         score += pts;
         Sound.correct(); U.vibrate(25);
         $('#fb').className = 'feedback ok';
-        $('#fb').textContent = `+${pts} puan` + (streak >= 3 ? ` 🔥 ${streak} seri!` : '');
+        $('#fb').textContent = `+${pts} puan` + (streak >= 3 ? ` · ${streak} seri` : '');
       } else {
         streak = 0;
         if (k >= 0) btns[k].classList.add('wrong');
         Sound.wrong(); U.vibrate([70, 40, 70]);
         $('#fb').className = 'feedback no';
-        $('#fb').textContent = k < 0 ? `⏰ Süre doldu! (${q.correctText})` : `Doğrusu: ${q.correctText}`;
+        $('#fb').textContent = k < 0 ? `Süre doldu (${q.correctText})` : `Doğrusu: ${q.correctText}`;
         missed.push(q.answerLabel);
       }
       $('#score').textContent = U.formatNumber(score);

@@ -30,8 +30,8 @@
         <div class="timebar"><div id="tbar" style="width:100%"></div></div>
         <div class="question-card tf-statement" id="card"><span id="stmt"></span></div>
         <div class="tf-buttons">
-          <button class="tf-btn true" data-v="1">✔ DOĞRU</button>
-          <button class="tf-btn false" data-v="0">✖ YANLIŞ</button>
+          <button class="tf-btn true" data-v="1">${Icons.svg('check', 18)} Doğru</button>
+          <button class="tf-btn false" data-v="0">${Icons.svg('x', 18)} Yanlış</button>
         </div>
         <div class="feedback" id="fb"></div>
         <div class="tf-streak" id="streak"></div>
@@ -86,7 +86,7 @@
         $('#fb').textContent = `−3 sn · ${item.e}`;
       }
       $('#score').textContent = score;
-      $('#streak').innerHTML = streak >= 2 ? `🔥 Seri: <b>${streak}</b> · Çarpan <b>×${mult()}</b>` : '';
+      $('#streak').innerHTML = streak >= 2 ? `Seri: <b>${streak}</b> · Çarpan <b>×${mult()}</b>` : '';
       i++;
       // Çift tıklamayla yanlışlıkla iki cevap verilmesini önle
       busy = true;

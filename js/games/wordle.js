@@ -18,9 +18,9 @@
       app.intro(game, `
         <ul>
           <li>Gizli <b>5 harfli</b> Türkçe kelimeyi <b>6 denemede</b> bul.</li>
-          <li>🟩 <b>Yeşil:</b> Harf doğru yerde.</li>
-          <li>🟨 <b>Sarı:</b> Harf kelimede var ama başka yerde.</li>
-          <li>⬜ <b>Gri:</b> Harf kelimede yok.</li>
+          <li><span class="sw sw-g"></span><b>Yeşil:</b> Harf doğru yerde.</li>
+          <li><span class="sw sw-y"></span><b>Sarı:</b> Harf kelimede var ama başka yerde.</li>
+          <li><span class="sw sw-n"></span><b>Gri:</b> Harf kelimede yok.</li>
           <li>Ne kadar az denemede bulursan o kadar yüksek puan (en fazla 1.000). Takılırsan <b>İpucu</b> açabilirsin (-150 puan).</li>
         </ul>`, () => play(app));
     },
@@ -36,7 +36,7 @@
     let row = 0, col = 0, hintUsed = false, finished = false, endT = null;
 
     const el = app.render(`
-      ${app.header(game.name, { right: '<button class="icon-btn" id="hintbtn" aria-label="İpucu">💡</button>' })}
+      ${app.header(game.name, { right: `<button class="icon-btn" id="hintbtn" aria-label="İpucu">${Icons.svg('hint', 16)}</button>` })}
       <div class="content">
         <div class="center small muted" id="hinttxt" style="min-height:1.3em;margin-bottom:4px"></div>
         <div class="wd-grid" id="grid"></div>
@@ -74,7 +74,7 @@
       if (finished || hintUsed) return;
       hintUsed = true;
       $('#hintbtn').disabled = true;
-      $('#hinttxt').textContent = `💡 İpucu: ${entry.h}`;
+      $('#hinttxt').textContent = `İpucu: ${entry.h}`;
       Sound.pass();
     });
 

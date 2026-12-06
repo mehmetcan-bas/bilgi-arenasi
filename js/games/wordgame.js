@@ -36,9 +36,9 @@
         <div class="wg-tiles" id="tiles"></div>
         <div class="feedback" id="fb"></div>
         <div class="wg-actions">
-          <button class="btn ghost" id="shuffle">🔀 Karıştır</button>
-          <button class="btn ghost" id="reveal">💡 Harf al</button>
-          <button class="btn ghost" id="skip">⏭ Geç</button>
+          <button class="btn ghost" id="shuffle">${Icons.svg('shuffle', 15)} Karıştır</button>
+          <button class="btn ghost" id="reveal">${Icons.svg('hint', 15)} Harf al</button>
+          <button class="btn ghost" id="skip">${Icons.svg('skip', 15)} Geç</button>
         </div>
       </div>`);
     const $ = (s) => el.querySelector(s);

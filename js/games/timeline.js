@@ -19,8 +19,8 @@
         </ul>`, () => (mode === 'duel' ? playDuel(app) : playOrder(app)), `
         <div class="choice-title">Mod</div>
         <div class="choices">
-          <button class="choice active" data-m="duel">⚔️ Hangisi Eski?<small>10 karşılaştırma</small></button>
-          <button class="choice" data-m="order">📅 Kronoloji Diz<small>6 tur · 3’lü sıralama</small></button>
+          <button class="choice active" data-m="duel">Hangisi Eski?<small>10 karşılaştırma</small></button>
+          <button class="choice" data-m="order">Kronoloji Diz<small>6 tur · 3’lü sıralama</small></button>
         </div>`);
       el.querySelectorAll('[data-m]').forEach((b) => b.addEventListener('click', () => {
         Sound.click();
@@ -83,7 +83,7 @@
         score += pts;
         Sound.correct(); U.vibrate(25);
         $('#fb').className = 'feedback ok';
-        $('#fb').textContent = `Doğru! +${pts} puan` + (streak >= 3 ? ` 🔥 ${streak} seri!` : '');
+        $('#fb').textContent = `Doğru · +${pts} puan` + (streak >= 3 ? ` · ${streak} seri` : '');
       } else {
         streak = 0;
         cards[k].classList.add('wrong');

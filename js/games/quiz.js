@@ -21,8 +21,8 @@
         </ul>`, () => play(app, cat, cats), `
         <div class="choice-title">Kategori</div>
         <div class="choices">
-          <button class="choice active" data-c="mix">🎲 Karışık<small>Tüm kategoriler</small></button>
-          ${cats.map((c) => `<button class="choice" data-c="${c.id}">${c.icon} ${U.esc(c.name)}<small>${c.count} soru</small></button>`).join('')}
+          <button class="choice active" data-c="mix">Karışık<small>Tüm kategoriler</small></button>
+          ${cats.map((c) => `<button class="choice" data-c="${c.id}">${U.esc(c.name)}<small>${c.count} soru</small></button>`).join('')}
         </div>`);
       el.querySelectorAll('[data-c]').forEach((b) => b.addEventListener('click', () => {
         Sound.click();
@@ -100,13 +100,13 @@
         score += pts;
         Sound.correct(); U.vibrate(30);
         $('#fb').className = 'feedback ok';
-        $('#fb').textContent = `+${pts} puan` + (streak >= 3 ? ` 🔥 ${streak} seri!` : '');
+        $('#fb').textContent = `+${pts} puan` + (streak >= 3 ? ` · ${streak} seri` : '');
       } else {
         streak = 0;
         if (k >= 0) btns[k].classList.add('wrong');
         Sound.wrong(); U.vibrate([80, 40, 80]);
         $('#fb').className = 'feedback no';
-        $('#fb').textContent = k < 0 ? '⏰ Süre doldu!' : 'Yanlış cevap';
+        $('#fb').textContent = k < 0 ? 'Süre doldu' : 'Yanlış cevap';
         review.push(q);
       }
       $('#score').textContent = U.formatNumber(score);

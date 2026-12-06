@@ -38,11 +38,11 @@
         </div>
         <form class="answer-row" id="form" autocomplete="off">
           <input class="answer-input" id="ans" placeholder="Gizli kelime..." autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
-          <button type="submit" class="btn primary">✔</button>
+          <button type="submit" class="btn primary" aria-label="Gönder">${Icons.svg('check', 18)}</button>
         </form>
         <div class="wg-actions" style="grid-template-columns:1fr 1fr;margin-top:10px">
-          <button class="btn ghost" id="more">💡 İpucu Aç</button>
-          <button class="btn pass" id="pass">⏭ Pas Geç</button>
+          <button class="btn ghost" id="more">${Icons.svg('hint', 15)} İpucu Aç</button>
+          <button class="btn pass" id="pass">${Icons.svg('skip', 15)} Pas Geç</button>
         </div>
         <div class="feedback" id="fb"></div>
       </div>`);
@@ -64,11 +64,11 @@
     function draw() {
       if (idx >= pool.length) { pool = U.shuffle(pool); idx = 0; }
       const item = pool[idx];
-      $('#cat').textContent = `📂 ${item.cat}`;
+      $('#cat').textContent = item.cat;
       $('#pts').textContent = `Değer: +${pointsFor(revealed)} puan`;
       $('#clues').innerHTML = item.clues.map((c, k) => k < revealed
-        ? `<li class="taboo-item"><span>🚫</span><span>${U.esc(c)}</span></li>`
-        : `<li class="taboo-item locked"><span>🔒</span><span>İpucu ${k + 1}</span></li>`).join('');
+        ? `<li class="taboo-item">${Icons.svg('ban', 15)}<span>${U.esc(c)}</span></li>`
+        : `<li class="taboo-item locked">${Icons.svg('lock', 14)}<span>İpucu ${k + 1}</span></li>`).join('');
       $('#more').disabled = revealed >= item.clues.length;
       if (!U.isTouch()) input.focus();
     }

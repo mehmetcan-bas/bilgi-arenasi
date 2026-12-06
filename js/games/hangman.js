@@ -47,7 +47,7 @@
             <span class="muted small" id="count"></span>
             <span class="pill" id="cat"></span>
             <span class="small" id="lives"></span>
-            <button class="btn ghost small" id="hintbtn">💡 İpucu (-25)</button>
+            <button class="btn ghost small" id="hintbtn">${Icons.svg('hint', 14)} İpucu (-25)</button>
             <div class="small muted" id="hinttxt"></div>
           </div>
         </div>
@@ -71,7 +71,7 @@
       errs = 0; hintUsed = false; locked = false; guessed = new Set();
       $('#prog').style.width = (r / words.length) * 100 + '%';
       $('#count').textContent = `Kelime ${r + 1}/${words.length}`;
-      $('#cat').textContent = `📂 ${item.c}`;
+      $('#cat').textContent = item.c;
       $('#hinttxt').textContent = '';
       $('#hintbtn').disabled = false;
       $('#fb').textContent = '';
@@ -82,7 +82,7 @@
 
     function draw(revealAll = false) {
       const letters = Array.from(words[r].w);
-      $('#lives').textContent = `❤️ Kalan hak: ${MAX_ERR - errs}`;
+      $('#lives').textContent = `Kalan hak: ${MAX_ERR - errs}`;
       el.querySelectorAll('.hm-part').forEach((p) => p.classList.toggle('show', +p.dataset.p <= errs));
       $('#word').innerHTML = letters.map((ch) => {
         const open = guessed.has(ch);
@@ -139,7 +139,7 @@
       if (locked || hintUsed) return;
       hintUsed = true;
       $('#hintbtn').disabled = true;
-      $('#hinttxt').textContent = `💡 ${words[r].h}`;
+      $('#hinttxt').textContent = `İpucu: ${words[r].h}`;
       Sound.pass();
     });
 

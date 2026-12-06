@@ -15,15 +15,15 @@
       const el = app.intro(game, `
         <ul>
           <li><b>Klasik Mod (Kolay / Normal / Zor):</b> 60 saniyede ardı ardına dört işlem sorularını çöz, seri çarpanı kazan.</li>
-          <li><b>🎯 Hedef Sayı (5 Sayı):</b> Verilen <b>5 sayıyı</b> (+, −, ×, ÷) ile birleştirerek hedef sayıya ulaş. Her sayı en fazla 1 kez kullanılır; tüm sayıları kullanmak zorunda değilsin.</li>
-          <li>Hedefe <b>en kısa işlem yolundan</b> ulaşana <b>+100 ekstra bonus</b>!</li>
+          <li><b>Hedef Sayı (5 Sayı):</b> Verilen <b>5 sayıyı</b> (+, −, ×, ÷) ile birleştirerek hedef sayıya ulaş. Her sayı en fazla 1 kez kullanılır; tüm sayıları kullanmak zorunda değilsin.</li>
+          <li>Hedefe <b>en kısa işlem yolundan</b> ulaşana <b>+100 ekstra bonus</b>.</li>
         </ul>`, () => (diff === 'target' ? playTarget(app) : play(app, diff)), `
         <div class="choice-title">Mod / Zorluk</div>
         <div class="choices">
-          <button class="choice" data-d="easy">🟢 Kolay<small>Toplama & çıkarma</small></button>
-          <button class="choice active" data-d="normal">🟡 Normal<small>+, −, ×</small></button>
-          <button class="choice" data-d="hard">🔴 Zor<small>+, −, ×, ÷</small></button>
-          <button class="choice" data-d="target">🎯 Hedef Sayı<small>5 sayıyla en kısa yol</small></button>
+          <button class="choice" data-d="easy"><span class="diff" data-l="1"><i></i><i></i><i></i></span>Kolay<small>Toplama & çıkarma</small></button>
+          <button class="choice active" data-d="normal"><span class="diff" data-l="2"><i></i><i></i><i></i></span>Normal<small>+, −, ×</small></button>
+          <button class="choice" data-d="hard"><span class="diff" data-l="3"><i></i><i></i><i></i></span>Zor<small>+, −, ×, ÷</small></button>
+          <button class="choice" data-d="target">Hedef Sayı<small>5 sayıyla en kısa yol</small></button>
         </div>`);
       el.querySelectorAll('[data-d]').forEach((b) => b.addEventListener('click', () => {
         Sound.click();
@@ -194,7 +194,7 @@
         $('#fb').textContent = `−2 sn · Doğrusu: ${q.opts[q.a]}`;
       }
       $('#score').textContent = U.formatNumber(score);
-      $('#streak').innerHTML = streak >= 2 ? `🔥 Seri: <b>${streak}</b> · Çarpan <b>×${mult()}</b>` : '';
+      $('#streak').innerHTML = streak >= 2 ? `Seri: <b>${streak}</b> · Çarpan <b>×${mult()}</b>` : '';
       busy = true;
       setTimeout(() => { busy = false; if (!finished && timer.remaining > 0) show(); }, 220);
     }
@@ -242,11 +242,11 @@
         <div class="feedback" id="fb"></div>
         <div class="target-sol" id="msol" style="display:none"></div>
         <div class="wg-actions" id="mactions" style="margin-top:auto;padding-top:10px">
-          <button class="btn ghost" id="mundo">↩️ Geri Al</button>
-          <button class="btn ghost" id="mreset">🔄 Sıfırla</button>
-          <button class="btn ghost" id="mskip">⏭ Çözümü Gör</button>
+          <button class="btn ghost" id="mundo">${Icons.svg('undo', 15)} Geri Al</button>
+          <button class="btn ghost" id="mreset">${Icons.svg('reset', 15)} Sıfırla</button>
+          <button class="btn ghost" id="mskip">${Icons.svg('skip', 15)} Çözümü Gör</button>
         </div>
-        <button class="btn primary block" id="mnext" style="display:none;margin-top:auto">Sonraki Soru →</button>
+        <button class="btn primary block" id="mnext" style="display:none;margin-top:auto">Sonraki Soru</button>
       </div>`);
     const $ = (s) => el.querySelector(s);
 
@@ -286,7 +286,7 @@
       timer = U.timer(TARGET_TIME, (rem) => {
         $('#time').textContent = Math.ceil(rem);
         $('#time').classList.toggle('warn', rem <= 12);
-      }, () => revealSolution('⏰ Süre doldu!'));
+      }, () => revealSolution('Süre doldu'));
       $('#time').textContent = TARGET_TIME;
       $('#time').classList.remove('warn');
       timer.start();
@@ -373,7 +373,7 @@
         Sound.correct(); U.vibrate(40);
         endRound({
           won: true,
-          title: isOpt ? '⚡ En kısa yoldan buldun!' : '🎯 Hedefe ulaştın!',
+          title: isOpt ? 'En kısa yoldan buldun' : 'Hedefe ulaştın',
           pts,
           isOpt,
         });
@@ -420,7 +420,7 @@
       $('#fb').textContent = '';
       $('#mactions').style.display = 'none';
       const nextBtn = $('#mnext');
-      nextBtn.textContent = r + 1 < TARGET_ROUNDS ? 'Sonraki Soru →' : 'Sonucu Gör 🏆';
+      nextBtn.textContent = r + 1 < TARGET_ROUNDS ? 'Sonraki Soru' : 'Sonucu Gör';
       nextBtn.style.display = 'block';
       $('#prog').style.width = ((r + 1) / TARGET_ROUNDS) * 100 + '%';
       draw();
@@ -439,7 +439,7 @@
       if (r < TARGET_ROUNDS) startRound(); else finishTarget();
     }
 
-    $('#mskip').addEventListener('click', () => revealSolution('⏭ Çözüm gösterildi'));
+    $('#mskip').addEventListener('click', () => revealSolution('Çözüm gösterildi'));
     $('#mnext').addEventListener('click', goNext);
 
     function finishTarget() {
