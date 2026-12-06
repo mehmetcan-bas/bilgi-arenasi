@@ -65,6 +65,7 @@
       }
       await AuthService.init();
       this.home();
+      if (window.Legal) Legal.mountConsent();
     },
 
     cleanup() {
@@ -126,10 +127,11 @@
               ${utilLeft}
               ${userChip}
             </header>
-            <main class="canvas">${contentHtml}</main>
+            <main class="canvas">${contentHtml}${window.Legal ? Legal.footerHtml() : ''}</main>
           </div>
         </div>`, opts.screenCls || 'screen-shell');
 
+      if (window.Legal) Legal.bind(el);
       el.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => {
         const target = b.dataset.nav;
         Sound.click();
@@ -347,6 +349,7 @@
               </div>
             </div>` : ''}
           <div class="feedback no" id="aerr" style="margin:4px 0 8px"></div>
+          ${authTab === 'register' ? `<p class="legal-note">Üye olarak <button type="button" class="legal-inline" data-legal="terms">Kullanım Koşulları</button> ve <button type="button" class="legal-inline" data-legal="privacy">KVKK Aydınlatma Metni</button>’ni kabul etmiş sayılırsın.</p>` : ''}
           <button type="submit" class="btn primary block">${authTab === 'login' ? 'Giriş Yap' : 'Üye Ol ve Başla'}</button>
         </form>
 
@@ -435,6 +438,15 @@
         </div>
         <button class="btn primary block" id="save">Kaydet</button>
         <button class="btn ghost block" id="clearcache">${Icons.svg('reload', 16)} Önbelleği Temizle ve Yenile</button>
+        <button class="btn danger block" id="cleardata">Yerel Verileri Sil</button>
+
+        <h3 class="section-title">Yasal Bilgiler</h3>
+        <div class="settings-list">
+          <button type="button" class="switch-row legal-row" data-legal="privacy"><span>Gizlilik Politikası ve KVKK<small>6698 sayılı kanun kapsamında aydınlatma</small></span>${Icons.svg('next', 16)}</button>
+          <button type="button" class="switch-row legal-row" data-legal="terms"><span>Kullanım Koşulları<small>Kurallar ve kullanıcı sorumlulukları</small></span>${Icons.svg('next', 16)}</button>
+          <button type="button" class="switch-row legal-row" data-legal="cookies"><span>Çerez ve Yerel Depolama<small>Tarayıcıda tutulan anahtarlar</small></span>${Icons.svg('next', 16)}</button>
+          <button type="button" class="switch-row legal-row" data-legal="copyright"><span>Telif Hakları ve Sorumluluk Reddi<small>İçerik niteliği ve açık kaynak lisansları</small></span>${Icons.svg('next', 16)}</button>
+        </div>
         <p class="app-foot">Bilgi Arenası · v1.6</p>
       `, { title: 'Ayarlar' });
 
@@ -458,6 +470,16 @@
           }
         } catch (e) { /* yoksay */ }
         location.reload();
+      });
+      el.querySelector('#cleardata').addEventListener('click', () => {
+        this.confirm('Bu tarayıcıdaki ayarlar, yerel ilerleme ve oturum bilgileri silinsin mi?', () => {
+          try {
+            Object.keys(localStorage).forEach((k) => {
+              if (k.startsWith(Store.prefix)) localStorage.removeItem(k);
+            });
+          } catch (e) { /* yoksay */ }
+          location.reload();
+        });
       });
     },
 
