@@ -4,13 +4,14 @@
 
   const game = {
     id: 'flags_duel',
-    name: 'Bayrak & Başkent Düellosu',
+    name: 'Bayrak & Başkent',
     icon: '🌍',
     desc: 'Bayraklar, başkentler ve harita sınırlarında rakibinle yarış.',
     colors: ['#06b6d4', '#0e7490'],
 
     start(app) {
       Duel.setup(app, game, {
+        parentId: 'flags',
         rules: `<ul>
           <li><b>10 tur</b> karışık bayrak, başkent ve ülke sınırı sorusu.</li>
           <li><b>Aynı Cihazda:</b> Soruyu gördüğünde kendi ziline bas (1. Oyuncu: <b>A</b>, 2. Oyuncu: <b>L</b> veya buton) ve 6 saniyede yanıtla (+100 / yanlışta -30 ve rakibe şans).</li>
@@ -93,7 +94,7 @@
 
     function finish() {
       Duel.result(app, {
-        gameId: game.id,
+        gameId: 'flags',
         names,
         scores: S.scores,
         detail: `${TOTAL} soru`,
@@ -101,7 +102,7 @@
           [`${names[0]} Doğru`, S.corrects[0]],
           [`${names[1]} Doğru`, S.corrects[1]],
         ],
-        onReplay: () => app.startGame(game.id),
+        onReplay: () => Duel.start(app, 'flags'),
       });
     }
 
@@ -357,5 +358,5 @@
     }
   }
 
-  App.register(game);
+  Duel.register('flags', (app) => game.start(app));
 })();

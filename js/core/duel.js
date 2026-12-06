@@ -73,7 +73,13 @@
     return room;
   }
 
+  const modes = {};
+
   const Duel = {
+    register(parentId, startFn) { modes[parentId] = startFn; },
+    has(parentId) { return !!modes[parentId]; },
+    start(app, parentId) { return modes[parentId] && modes[parentId](app); },
+
     setup(app, game, opts, onStart) {
       if (typeof opts === 'function') { onStart = opts; opts = {}; }
       opts = opts || {};
@@ -84,13 +90,20 @@
       const defaultP1 = AuthService.isLoggedIn() ? Profile.getName() : 'Oyuncu 1';
       const defaultMe = AuthService.isLoggedIn() ? Profile.getName() : 'Oyuncu';
 
+      const switchHtml = opts.parentId ? `
+        <div class="tabs" style="margin-bottom:10px">
+          <button type="button" class="tab" data-pmode="solo">Tek Kişilik</button>
+          <button type="button" class="tab active" data-pmode="duel">${Icons.svg('users', 14)}<span>2 Kişilik Düello</span></button>
+        </div>` : '';
+
       const el = app.render(`
         ${app.header(game.name)}
         <div class="content intro">
           <div class="intro-head">
-            <div class="intro-icon" style="--gc:${game.colors[0]}">${Icons.game(game.id, 24)}</div>
+            <div class="intro-icon" style="--gc:${game.colors[0]}">${Icons.game(opts.parentId || game.id, 24)}</div>
             <p>${U.esc(game.desc)}</p>
           </div>
+          ${switchHtml}
           ${opts.rules ? `<div class="rules">${opts.rules}</div>` : ''}
           ${opts.extraHtml || ''}
 
@@ -142,6 +155,13 @@
 
       const $ = (s) => el.querySelector(s);
       if (opts.onInit) opts.onInit(el);
+
+      const soloBtn = el.querySelector('[data-pmode="solo"]');
+      if (soloBtn) soloBtn.addEventListener('click', () => {
+        Sound.click();
+        if (activeRoom) { activeRoom.close(); activeRoom = null; }
+        app.startGame(opts.parentId);
+      });
 
       app.bindBack(el);
       app.setCleanup(() => {

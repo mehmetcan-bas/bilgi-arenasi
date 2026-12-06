@@ -4,13 +4,14 @@
 
   const game = {
     id: 'math_duel',
-    name: 'Matematik Düellosu',
+    name: 'Hızlı Matematik',
     icon: '🔢',
     desc: '12 dört işlem sorusunda rakibinden önce doğru sonucu işaretle.',
     colors: ['#3b82f6', '#1e40af'],
 
     start(app) {
       Duel.setup(app, game, {
+        parentId: 'math',
         rules: `<ul>
           <li><b>12 tur</b> dört işlem (<b>+, −, ×, ÷</b>) sorusu.</li>
           <li><b>Aynı Cihazda:</b> İki oyuncunun kendi 4’lü cevap paneli aynı anda açıktır. Önce doğru cevaba basan <b>+100 puan</b> alır; yanlış basan o tur kilitlenir.</li>
@@ -70,7 +71,7 @@
 
     function finish() {
       Duel.result(app, {
-        gameId: game.id,
+        gameId: 'math',
         names,
         scores: S.scores,
         detail: `${TOTAL} soru`,
@@ -78,7 +79,7 @@
           [`${names[0]} Doğru`, S.wins[0]],
           [`${names[1]} Doğru`, S.wins[1]],
         ],
-        onReplay: () => app.startGame(game.id),
+        onReplay: () => Duel.start(app, 'math'),
       });
     }
 
@@ -305,5 +306,5 @@
     }
   }
 
-  App.register(game);
+  Duel.register('math', (app) => game.start(app));
 })();

@@ -2,7 +2,7 @@
 (function () {
   const game = {
     id: 'passaparola_duel',
-    name: 'Passaparola Düellosu',
+    name: 'Passaparola',
     icon: '🔤',
     desc: '28 harflik ortak çarkta sırayla yanıtla; bildikçe devam et, pas veya yanlışta sıra geçsin.',
     colors: ['#f59e0b', '#b45309'],
@@ -10,6 +10,7 @@
     start(app) {
       let diff = 2;
       Duel.setup(app, game, {
+        parentId: 'passaparola',
         rules: `<ul>
           <li>İki oyuncu aynı <b>28 harflik çarkta</b> sırayla yarışır.</li>
           <li><b>Doğru cevap (+100 puan):</b> Harf oyuncunun rengini alır ve sıra aynı oyuncuda kalır.</li>
@@ -87,7 +88,7 @@
       const c0 = S.items.filter((x) => x.owner === 0).length;
       const c1 = S.items.filter((x) => x.owner === 1).length;
       Duel.result(app, {
-        gameId: game.id,
+        gameId: 'passaparola',
         names,
         scores: S.scores,
         detail: `${c0} – ${c1} harf`,
@@ -95,7 +96,7 @@
           [`${names[0]} Doğru`, c0],
           [`${names[1]} Doğru`, c1],
         ],
-        onReplay: () => app.startGame(game.id),
+        onReplay: () => Duel.start(app, 'passaparola'),
       });
     }
 
@@ -258,5 +259,5 @@
     }
   }
 
-  App.register(game);
+  Duel.register('passaparola', (app) => game.start(app));
 })();

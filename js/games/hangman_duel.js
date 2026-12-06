@@ -6,13 +6,14 @@
 
   const game = {
     id: 'hangman_duel',
-    name: 'Adam Asmaca Düellosu',
+    name: 'Adam Asmaca',
     icon: '🪢',
     desc: 'Sırayla rakibine gizli kelime hazırla, 6 hata yapmadan çözmeye çalış.',
     colors: ['#ef4444', '#b91c1c'],
 
     start(app) {
       Duel.setup(app, game, {
+        parentId: 'hangman',
         rules: `<ul>
           <li><b>4 tur:</b> Oyuncular sırayla kelime belirler ve tahmin eder (herkes 2’şer kez).</li>
           <li><b>Kelime Hazırlayan:</b> Rakip ekranı görmeden Türkçe harflerle (3–14 harf) gizli kelime ve ipucu girer ya da <b>Rastgele Öner</b> kullanır.</li>
@@ -88,7 +89,7 @@
 
     function finish() {
       Duel.result(app, {
-        gameId: game.id,
+        gameId: 'hangman',
         names,
         scores: S.scores,
         detail: `${ROUNDS} tur`,
@@ -96,7 +97,7 @@
           [`${names[0]} Bildiği`, S.solved[0]],
           [`${names[1]} Bildiği`, S.solved[1]],
         ],
-        onReplay: () => app.startGame(game.id),
+        onReplay: () => Duel.start(app, 'hangman'),
       });
     }
 
@@ -316,5 +317,5 @@
     }
   }
 
-  App.register(game);
+  Duel.register('hangman', (app) => game.start(app));
 })();

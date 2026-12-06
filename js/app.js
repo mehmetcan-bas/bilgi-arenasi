@@ -17,11 +17,6 @@
     math: 'speed',
     mathdoku: 'speed',
     conquer: 'duel',
-    trivia_duel: 'duel',
-    math_duel: 'duel',
-    flags_duel: 'duel',
-    hangman_duel: 'duel',
-    passaparola_duel: 'duel',
   };
 
   const CAT_LABELS = {
@@ -191,16 +186,19 @@
         </div>
 
         <div class="game-grid">
-          ${games.map((g, i) => `
-            <button class="game-card" data-game="${g.id}" data-cat="${GAME_CATS[g.id] || 'trivia'}" data-title="${U.esc(U.fold(g.name + ' ' + g.desc))}" style="--gc:${g.colors[0]}">
+          ${games.map((g, i) => {
+            const hasDuel = g.id === 'conquer' || (window.Duel && Duel.has(g.id));
+            return `
+            <button class="game-card" data-game="${g.id}" data-cat="${GAME_CATS[g.id] || 'trivia'}" data-duel="${hasDuel ? '1' : '0'}" data-title="${U.esc(U.fold(g.name + ' ' + g.desc))}" style="--gc:${g.colors[0]}">
               <span class="gc-icon">${Icons.game(g.id, 20)}</span>
               <span class="gc-name">${U.esc(g.name)}</span>
               <span class="gc-desc">${U.esc(g.desc)}</span>
               <span class="gc-foot">
-                <span>${CAT_LABELS[GAME_CATS[g.id]] || 'Bilgi'}</span>
+                <span>${CAT_LABELS[GAME_CATS[g.id]] || 'Bilgi'}${window.Duel && Duel.has(g.id) ? ' · 1–2 Kişi' : ''}</span>
                 ${bests[i] ? `<span class="gc-best">En iyi <b>${U.formatNumber(bests[i])}</b></span>` : '<span>Oyna</span>'}
               </span>
-            </button>`).join('')}
+            </button>`;
+          }).join('')}
         </div>
         <p class="empty" id="gempty" style="display:none">Aradığın kriterde oyun bulunamadı.</p>
       `;
@@ -216,7 +214,7 @@
         const q = U.fold(searchInput.value || '');
         let shown = 0;
         cards.forEach((c) => {
-          const okCat = activeCat === 'all' || c.dataset.cat === activeCat;
+          const okCat = activeCat === 'all' || (activeCat === 'duel' ? c.dataset.duel === '1' : c.dataset.cat === activeCat);
           const okQuery = !q || c.dataset.title.includes(q);
           const vis = okCat && okQuery;
           c.style.display = vis ? '' : 'none';
@@ -547,6 +545,12 @@
     },
 
     intro(game, rulesHtml, onStart, extraHtml = '') {
+      const hasDuel = window.Duel && Duel.has(game.id);
+      const switchHtml = hasDuel ? `
+        <div class="tabs" style="margin-bottom:10px">
+          <button type="button" class="tab active" data-pmode="solo">Tek Kişilik</button>
+          <button type="button" class="tab" data-pmode="duel">${Icons.svg('users', 14)}<span>2 Kişilik Düello</span></button>
+        </div>` : '';
       const el = this.render(`
         ${this.header(game.name)}
         <div class="content intro">
@@ -554,10 +558,13 @@
             <div class="intro-icon" style="--gc:${game.colors[0]}">${Icons.game(game.id, 24)}</div>
             <p>${U.esc(game.desc)}</p>
           </div>
+          ${switchHtml}
           <div class="rules">${rulesHtml}</div>
           ${extraHtml}
           <button class="btn primary block big" data-act="start">Başla</button>
         </div>`);
+      const duelBtn = el.querySelector('[data-pmode="duel"]');
+      if (duelBtn) duelBtn.addEventListener('click', () => { Sound.click(); Duel.start(this, game.id); });
       this.bindBack(el);
       el.querySelector('[data-act="start"]').addEventListener('click', () => { Sound.click(); onStart(el); });
       return el;

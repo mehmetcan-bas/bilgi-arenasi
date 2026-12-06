@@ -4,13 +4,14 @@
 
   const game = {
     id: 'trivia_duel',
-    name: 'Trivia Düellosu',
+    name: 'Bilgi Yarışması',
     icon: '⚔️',
     desc: '10 genel kültür sorusunda önce doğru yanıtlayan puanları toplar.',
     colors: ['#8b5cf6', '#6d28d9'],
 
     start(app) {
       Duel.setup(app, game, {
+        parentId: 'quiz',
         rules: `<ul>
           <li><b>10 tur</b> karışık kategori genel kültür sorusu.</li>
           <li><b>Aynı Cihazda:</b> Soruyu gördüğünde kendi ziline bas (1. Oyuncu: <b>A</b>, 2. Oyuncu: <b>L</b> veya ekrandaki buton) ve 6 saniyede yanıtla.</li>
@@ -46,7 +47,7 @@
 
     function finish() {
       Duel.result(app, {
-        gameId: game.id,
+        gameId: 'quiz',
         names,
         scores: S.scores,
         detail: `${TOTAL} soru`,
@@ -54,7 +55,7 @@
           [`${names[0]} Doğru`, S.corrects[0]],
           [`${names[1]} Doğru`, S.corrects[1]],
         ],
-        onReplay: () => app.startGame(game.id),
+        onReplay: () => Duel.start(app, 'quiz'),
       });
     }
 
@@ -323,5 +324,5 @@
     }
   }
 
-  App.register(game);
+  Duel.register('quiz', (app) => game.start(app));
 })();
