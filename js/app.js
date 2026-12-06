@@ -15,6 +15,7 @@
     timeline: 'trivia',
     truefalse: 'speed',
     math: 'speed',
+    mathdoku: 'speed',
   };
 
   const CAT_LABELS = {

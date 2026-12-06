@@ -48,18 +48,21 @@
     users: '<path d="M16 21v-2a4 4 0 0 0-4-4H6a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/><path d="M22 21v-2a4 4 0 0 0-3-3.87"/><path d="M16 3.13a4 4 0 0 1 0 7.75"/>',
     phone: '<path d="M22 16.92v3a2 2 0 0 1-2.18 2 19.79 19.79 0 0 1-8.63-3.07 19.5 19.5 0 0 1-6-6 19.79 19.79 0 0 1-3.07-8.67A2 2 0 0 1 4.11 2h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 9.91a16 16 0 0 0 6 6l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/>',
     clock: '<circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/>',
+    pencil: '<path d="M17 3a2.85 2.83 0 1 1 4 4L7.5 20.5 2 22l1.5-5.5Z"/><path d="m15 5 4 4"/>',
+    eraser: '<path d="m7 21-4.3-4.3c-1-1-1-2.5 0-3.4l9.6-9.6c1-1 2.5-1 3.4 0l5.6 5.6c1 1 1 2.5 0 3.4L13 21"/><path d="M22 21H7"/><path d="m5 11 9 9"/>',
+    mathdoku: '<rect width="18" height="18" x="3" y="3" rx="2"/><path d="M3 12h18"/><path d="M12 3v18"/><path d="M7.5 6v3"/><path d="M6 7.5h3"/><path d="M15 16.5h3"/>',
   };
 
   const GAME = {
     passaparola: 'wheel', quiz: 'help', millionaire: 'gem', truefalse: 'toggle', wordgame: 'puzzle',
-    flags: 'globe', hangman: 'gallows', wordle: 'grid', math: 'calc', taboo: 'ban', timeline: 'hourglass',
+    flags: 'globe', hangman: 'gallows', wordle: 'grid', math: 'calc', mathdoku: 'mathdoku', taboo: 'ban', timeline: 'hourglass',
   };
 
   const ACH = {
     member_club: 'shield', first_game: 'target', games_10: 'games', games_25: 'flame', explorer: 'compass',
     all_games: 'star', win_streak_3: 'zap', score_1000: 'gem', score_5000: 'crown', pp_master: 'wheel',
     quiz_ace: 'help', millionaire_safe: 'buoy', millionaire_win: 'coins', wordle_fast: 'grid', math_wiz: 'calc',
-    flags_pro: 'flag',
+    mathdoku_pro: 'mathdoku', flags_pro: 'flag',
   };
 
   function svg(name, size = 20, sw = 1.75) {

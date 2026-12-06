@@ -1,6 +1,6 @@
 /* Service worker: uygulamayı çevrimdışı da çalışır hale getirir.
  * Dosyaları değiştirdiğinde CACHE sürümünü artır ki kullanıcılar yeni sürümü alsın. */
-const CACHE = 'bilgi-arenasi-v11';
+const CACHE = 'bilgi-arenasi-v12';
 const ASSETS = [
   './', './index.html', './manifest.json', './css/style.css',
   './fonts/geist-latin-wght-normal.woff2', './fonts/geist-latin-ext-wght-normal.woff2',
@@ -11,7 +11,7 @@ const ASSETS = [
   './js/data/flags.js', './js/data/maps.js', './js/data/hangman.js', './js/data/wordle.js', './js/data/taboo.js', './js/data/timeline.js',
   './js/app.js',
   './js/games/passaparola.js', './js/games/quiz.js', './js/games/millionaire.js', './js/games/truefalse.js', './js/games/wordgame.js',
-  './js/games/flags.js', './js/games/hangman.js', './js/games/wordle.js', './js/games/math.js', './js/games/taboo.js', './js/games/timeline.js',
+  './js/games/flags.js', './js/games/hangman.js', './js/games/wordle.js', './js/games/math.js', './js/games/mathdoku.js', './js/games/taboo.js', './js/games/timeline.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];
 

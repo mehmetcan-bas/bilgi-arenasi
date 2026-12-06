@@ -11,7 +11,7 @@
     { id: 'games_10', icon: '🎮', name: 'Müdavim', desc: 'Toplam 10 oyun tamamla', xp: 100, check: (c) => c.stats.played >= 10 },
     { id: 'games_25', icon: '🔥', name: 'Bilgi Tutkunu', desc: 'Toplam 25 oyun tamamla', xp: 200, check: (c) => c.stats.played >= 25 },
     { id: 'explorer', icon: '🧭', name: 'Kaşif', desc: '5 farklı oyunu oyna', xp: 100, check: (c) => (c.stats.gamesPlayed || []).length >= 5 },
-    { id: 'all_games', icon: '🌟', name: 'Arena Hakimi', desc: '11 oyunun tamamını oyna', xp: 250, check: (c) => (c.stats.gamesPlayed || []).length >= 11 },
+    { id: 'all_games', icon: '🌟', name: 'Arena Hakimi', desc: '12 oyunun tamamını oyna', xp: 250, check: (c) => (c.stats.gamesPlayed || []).length >= 12 },
     { id: 'win_streak_3', icon: '⚡', name: 'Üçte Üç', desc: 'Art arda 3 oyun kazan', xp: 120, check: (c) => (c.stats.bestWinStreak || 0) >= 3 },
     { id: 'score_1000', icon: '💎', name: 'Binlik Baraj', desc: 'Tek oyunda 1.000+ puan al', xp: 80, check: (c) => c.last.score >= 1000 },
     { id: 'score_5000', icon: '👑', name: 'Skor Makinesi', desc: 'Toplamda 5.000+ puana ulaş', xp: 150, check: (c) => c.stats.totalScore >= 5000 },
@@ -21,6 +21,7 @@
     { id: 'millionaire_win', icon: '💰', name: 'Milyoner!', desc: '1.000.000 büyük ödülü kazan', xp: 400, check: (c) => c.last.gameId === 'millionaire' && c.last.score >= 1000000 },
     { id: 'wordle_fast', icon: '🟩', name: 'Kelime Dedektifi', desc: 'Wordle’ı 3 veya daha az denemede bil', xp: 120, check: (c) => c.last.gameId === 'wordle' && c.last.win && c.last.score >= 700 },
     { id: 'math_wiz', icon: '🔢', name: 'Hesap Makinesi', desc: 'Hızlı Matematik’te 300+ puan yap', xp: 120, check: (c) => c.last.gameId === 'math' && c.last.score >= 300 },
+    { id: 'mathdoku_pro', icon: '🔢', name: 'Mantık Ustası', desc: 'Mathdoku’da 5×5 veya 6×6 bulmacayı çöz', xp: 150, check: (c) => c.last.gameId === 'mathdoku' && c.last.win && c.last.score >= 600 },
     { id: 'flags_pro', icon: '🚩', name: 'Dünya Gezgini', desc: 'Bayrak & Başkent’te 800+ puan yap', xp: 120, check: (c) => c.last.gameId === 'flags' && c.last.score >= 800 },
   ];
 
