@@ -985,27 +985,49 @@ input { font: inherit; }
 .duel-res-score { font-family: var(--font-mono); font-size: 2rem; font-weight: 600; line-height: 1.1; }
 .duel-res-card small { font-size: 12px; color: var(--on-surface-muted); }
 
-/* Bil & Fethet haritası */
-.conquer-map {
-  display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px;
-  margin-bottom: 10px;
+/* Bil & Fethet dünya/kıta haritası */
+.wm-wrap {
+  width: 100%;
+  margin-bottom: 8px;
+  border-radius: var(--r-lg);
+  overflow: hidden;
+  border: 1px solid var(--border);
+  background: #0B0E14;
 }
-.cq-cell {
-  display: flex; flex-direction: column; justify-content: space-between; align-items: flex-start;
-  text-align: left; padding: 9px 10px; min-height: 62px;
-  border-radius: var(--r-md); background: var(--surface); border: 1px solid var(--border);
-  transition: border-color .12s, background .12s, opacity .12s;
+.wm-svg { width: 100%; height: auto; display: block; }
+.wm-bg { fill: #151923; stroke: #232836; stroke-width: .7; }
+.wm-country path, .wm-country circle {
+  fill: #242A38;
+  stroke: #40485C;
+  stroke-width: 1;
+  transition: fill .15s, stroke .15s, opacity .15s;
 }
-.cq-cell:disabled { cursor: default; }
-.cq-cell.cq-p1 { background: var(--accent-soft); border-color: rgba(199, 255, 77, .45); }
-.cq-cell.cq-p2 { background: var(--p2-soft); border-color: rgba(56, 189, 248, .45); }
-.cq-cell.cq-can:not(:disabled) { border-color: var(--on-surface); cursor: pointer; }
-@media (hover: hover) { .cq-cell.cq-can:not(:disabled):hover { background: var(--surface-hover); } }
-.cq-cell.cq-target { box-shadow: 0 0 0 2px var(--on-surface); }
-.cq-name { font-size: 12px; font-weight: 600; line-height: 1.25; }
-.cq-meta { font-family: var(--font-mono); font-size: 11px; color: var(--on-surface-muted); margin-top: 4px; }
-.cq-cell.cq-p1 .cq-meta { color: var(--accent); }
-.cq-cell.cq-p2 .cq-meta { color: var(--p2); }
+.wm-country.cq-p1 path, .wm-country.cq-p1 circle { fill: rgba(199, 255, 77, .28); stroke: var(--accent); stroke-width: 1.3; }
+.wm-country.cq-p2 path, .wm-country.cq-p2 circle { fill: rgba(56, 189, 248, .28); stroke: var(--p2); stroke-width: 1.3; }
+.wm-country.cq-can { cursor: pointer; }
+.wm-country.cq-can path, .wm-country.cq-can circle { stroke: var(--on-surface); stroke-width: 1.6; }
+@media (hover: hover) { .wm-country.cq-can:hover path, .wm-country.cq-can:hover circle { fill: rgba(255, 255, 255, .18); } }
+.wm-country.cq-target path, .wm-country.cq-target circle { stroke: #FFFFFF; stroke-width: 2.2; }
+.wm-lbl {
+  font-family: var(--font-sans);
+  font-size: 9.5px;
+  font-weight: 600;
+  fill: var(--on-surface);
+  paint-order: stroke;
+  stroke: #0B0E14;
+  stroke-width: 2.6px;
+  stroke-linejoin: round;
+  pointer-events: none;
+}
+.cq-targets { display: flex; flex-wrap: wrap; gap: 6px; justify-content: center; margin-bottom: 8px; }
+.cq-tbtn {
+  padding: 5px 11px; border-radius: var(--r-full);
+  background: var(--surface-raised); border: 1px solid var(--border-strong);
+  font-size: 12px; font-weight: 600; color: var(--on-surface);
+  transition: border-color .12s, background .12s;
+}
+.cq-tbtn.p1:hover { border-color: var(--accent); background: var(--accent-soft); }
+.cq-tbtn.p2:hover { border-color: var(--p2); background: var(--p2-soft); }
 .cq-banner { text-align: center; font-size: 13px; color: var(--on-surface-muted); margin-bottom: 10px; min-height: 1.4em; }
 
 /* Zil yarışı & Bölünmüş matematik düellosu */
