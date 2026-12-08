@@ -1212,10 +1212,10 @@ input { font: inherit; }
 /* --- Satranç & Tavla Ortak Başlık ve Masa Düzeni --- */
 .screen.screen-board { max-width: 980px; }
 .screen.screen-chess { max-width: 960px; }
-.screen.screen-bg { max-width: 1020px; }
+.screen.screen-bg { max-width: 1040px; }
 
-.ch-wrap { max-width: 920px; margin: 0 auto; }
-.bg-wrap { max-width: 940px; margin: 0 auto; }
+.ch-wrap { width: 100%; max-width: 920px; margin: 0 auto; }
+.bg-wrap { width: 100%; max-width: 980px; margin: 0 auto; }
 
 .ch-layout {
   display: grid;
@@ -1297,6 +1297,10 @@ input { font: inherit; }
 .ch-player.active .ch-turn-tag { display: inline-block; }
 
 .ch-status {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 36px;
   text-align: center;
   font-size: 13px;
   font-weight: 600;
@@ -1320,14 +1324,16 @@ input { font: inherit; }
 }
 @media (min-width: 860px) {
   .ch-board-frame {
-    width: min(100%, 560px, calc(100dvh - 150px));
+    width: min(100%, 580px, calc(100dvh - 140px));
     padding: 9px;
   }
 }
 .ch-board {
   display: grid;
-  grid-template-columns: repeat(8, 1fr);
-  aspect-ratio: 1;
+  grid-template-columns: repeat(8, minmax(0, 1fr));
+  grid-template-rows: repeat(8, minmax(0, 1fr));
+  width: 100%;
+  aspect-ratio: 1 / 1;
   border-radius: 4px;
   overflow: hidden;
   user-select: none;
@@ -1338,6 +1344,11 @@ input { font: inherit; }
   display: flex;
   align-items: center;
   justify-content: center;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   padding: 0;
   border: 0;
   cursor: pointer;
@@ -1464,59 +1475,82 @@ input { font: inherit; }
 /* --- Tavla Tahtası --- */
 .bg-board {
   display: grid;
-  grid-template-columns: minmax(0, 6fr) 40px minmax(0, 6fr) 48px;
-  gap: 6px;
-  width: min(100%, 920px);
-  min-height: 295px;
+  grid-template-columns: minmax(0, 6fr) 44px minmax(0, 6fr) 54px;
+  grid-template-rows: minmax(0, 1fr);
+  gap: 8px;
+  width: 100%;
+  height: clamp(320px, 52dvh, 430px);
   margin: 0 auto 10px;
-  padding: 9px;
+  padding: 8px;
   background: linear-gradient(180deg, #2B2018 0%, #1F1711 100%);
   border: 2px solid #4A372B;
   border-radius: var(--r-lg);
   box-shadow: 0 18px 40px -14px rgba(0, 0, 0, .65), inset 0 1px 0 rgba(255, 255, 255, .07);
   user-select: none;
   touch-action: none;
+  overflow: hidden;
 }
 @media (min-width: 640px) {
-  .bg-board { aspect-ratio: 1.42 / 1; padding: 12px; gap: 8px; }
+  .bg-board {
+    width: min(100%, 940px, calc((100dvh - 210px) * 1.48));
+    height: auto;
+    aspect-ratio: 1.48 / 1;
+    padding: 12px;
+    gap: 8px;
+  }
 }
 @media (max-width: 500px) {
-  .bg-board { grid-template-columns: minmax(0, 6fr) 28px minmax(0, 6fr) 36px; padding: 6px; gap: 3px; }
+  .bg-board {
+    grid-template-columns: minmax(0, 6fr) 28px minmax(0, 6fr) 38px;
+    padding: 6px;
+    gap: 3px;
+  }
 }
 .bg-half-wrap {
-  display: flex;
-  flex-direction: column;
-  justify-content: space-between;
+  display: grid;
+  grid-template-rows: 16px minmax(0, 1fr) minmax(0, 1fr) 16px;
+  row-gap: 4px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   background: #161B24;
   border: 1px solid #2A3140;
   border-radius: 6px;
-  padding: 4px 4px;
-  min-height: 0;
+  padding: 4px;
 }
 .bg-half-wrap.home { border-color: rgba(199, 255, 77, .22); }
 .bg-rim {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  align-items: center;
   text-align: center;
   font-family: var(--font-mono);
   font-size: 9px;
   font-weight: 700;
   color: var(--on-surface-faint);
-  line-height: 14px;
+  line-height: 16px;
   pointer-events: none;
 }
 .bg-row {
   display: grid;
-  grid-template-columns: repeat(6, 1fr);
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  grid-template-rows: minmax(0, 1fr);
   gap: 2px;
-  flex: 1;
-  min-height: 108px;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
 }
-@media (max-width: 500px) { .bg-row { min-height: 92px; } }
 
 .bg-pt {
   position: relative;
   display: flex;
+  width: 100%;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   padding: 2px 1px;
   border: 0;
   background: transparent;
@@ -1585,20 +1619,26 @@ input { font: inherit; }
   position: relative;
   z-index: 2;
   width: 100%;
+  height: 100%;
   display: flex;
   align-items: center;
   gap: 1px;
+  overflow: hidden;
   pointer-events: none;
 }
 .bg-pt.top .bg-col { flex-direction: column; }
 .bg-pt.bot .bg-col { flex-direction: column-reverse; }
-.bg-pt.top .bg-col.dense .bg-checker + .bg-checker { margin-top: -8px; }
-.bg-pt.bot .bg-col.dense .bg-checker + .bg-checker { margin-bottom: -8px; }
+.bg-pt.top .bg-col.dense .bg-checker + .bg-checker { margin-top: -11px; }
+.bg-pt.bot .bg-col.dense .bg-checker + .bg-checker { margin-bottom: -11px; }
+@media (max-width: 500px) {
+  .bg-pt.top .bg-col.dense .bg-checker + .bg-checker { margin-top: -8px; }
+  .bg-pt.bot .bg-col.dense .bg-checker + .bg-checker { margin-bottom: -8px; }
+}
 .bg-pt.dragging .bg-col > .bg-checker:last-child { opacity: .28; }
 
 .bg-checker, .bg-drag-ghost {
   position: relative;
-  width: min(34px, 86%);
+  width: min(44px, 82%);
   aspect-ratio: 1;
   border-radius: 50%;
   display: inline-flex;
@@ -1607,6 +1647,7 @@ input { font: inherit; }
   box-shadow: 0 2px 4px rgba(0, 0, 0, .55), inset 0 1px 1px rgba(255, 255, 255, .25);
   flex-shrink: 0;
 }
+.bg-bar .bg-checker { width: min(30px, 86%); }
 .bg-checker::after, .bg-drag-ghost::after {
   content: "";
   position: absolute;
@@ -1650,6 +1691,10 @@ input { font: inherit; }
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
+  height: 100%;
+  min-width: 0;
+  min-height: 0;
+  overflow: hidden;
   padding: 8px 3px;
   background: #141821;
   border: 1px solid #2E3442;
