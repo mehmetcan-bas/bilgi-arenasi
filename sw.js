@@ -1,6 +1,6 @@
 /* Service worker: uygulamayı çevrimdışı da çalışır hale getirir.
  * Dosyaları değiştirdiğinde CACHE sürümünü artır ki kullanıcılar yeni sürümü alsın. */
-const CACHE = 'bilgi-arenasi-v18';
+const CACHE = 'bilgi-arenasi-v19';
 const ASSETS = [
   './', './index.html', './manifest.json', './css/style.css',
   './fonts/geist-latin-wght-normal.woff2', './fonts/geist-latin-ext-wght-normal.woff2',
@@ -12,6 +12,7 @@ const ASSETS = [
   './js/app.js',
   './js/games/passaparola.js', './js/games/quiz.js', './js/games/millionaire.js', './js/games/truefalse.js', './js/games/wordgame.js',
   './js/games/flags.js', './js/games/hangman.js', './js/games/wordle.js', './js/games/math.js', './js/games/mathdoku.js', './js/games/taboo.js', './js/games/timeline.js',
+  './js/games/chess.js', './js/games/backgammon.js',
   './js/games/conquer.js', './js/games/trivia_duel.js', './js/games/math_duel.js', './js/games/flags_duel.js', './js/games/hangman_duel.js', './js/games/passaparola_duel.js',
   './icons/icon.svg', './icons/icon-192.png', './icons/icon-512.png',
 ];

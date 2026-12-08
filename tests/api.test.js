@@ -97,7 +97,27 @@ async function call(method, urlPath, body, token) {
     const rMissing = await call('POST', '/api/rooms/ZZZZZ/join', { name: 'Kimse' });
     assert.strictEqual(rMissing.status, 404);
 
-    console.log('✔ Tüm üyelik, profil, sıralama ve 2 kişilik oda API testleri geçti.');
+    // 8. Satranç & Tavla maç kaydı ve kazanma oranı sıralaması
+    const b1 = await call('POST', '/api/board/result', { gameId: 'chess', mode: 'ai', outcome: 'win' }, token);
+    assert.strictEqual(b1.status, 200);
+    assert.strictEqual(b1.body.boardStats.chess.played, 1);
+    assert.strictEqual(b1.body.boardStats.chess.wins, 1);
+
+    const b2 = await call('POST', '/api/board/result', { gameId: 'chess', mode: 'online', outcome: 'loss' }, token);
+    assert.strictEqual(b2.status, 200);
+    assert.strictEqual(b2.body.boardStats.chess.played, 2);
+    assert.strictEqual(b2.body.boardStats.chess.wins, 1);
+
+    const bLocal = await call('POST', '/api/board/result', { gameId: 'chess', mode: 'local', outcome: 'win' }, token);
+    assert.strictEqual(bLocal.status, 400);
+
+    const bLead = await call('GET', '/api/board/leaderboard?gameId=chess&limit=10');
+    assert.strictEqual(bLead.status, 200);
+    assert.strictEqual(bLead.body.leaderboard.length, 1);
+    assert.strictEqual(bLead.body.leaderboard[0].played, 2);
+    assert.strictEqual(bLead.body.leaderboard[0].winRate, 50);
+
+    console.log('✔ Tüm üyelik, profil, sıralama, masa oyunu ve 2 kişilik oda API testleri geçti.');
   } finally {
     if (hadDb) fs.writeFileSync(dbFile, backup, 'utf8');
     else if (fs.existsSync(dbFile)) fs.unlinkSync(dbFile);

@@ -17,6 +17,8 @@
     math: 'speed',
     mathdoku: 'speed',
     conquer: 'duel',
+    chess: 'board',
+    backgammon: 'board',
   };
 
   const CAT_LABELS = {
@@ -24,10 +26,12 @@
     trivia: 'Bilgi & Kültür',
     speed: 'Hız & Sayısal',
     duel: '2 Kişilik',
+    board: 'Masa Oyunları',
   };
 
   const CAT_CHIPS = [
     ['all', 'Tümü'],
+    ['board', 'Masa Oyunları'],
     ['duel', '2 Kişilik'],
     ['word', 'Kelime'],
     ['trivia', 'Bilgi & Kültür'],
@@ -202,14 +206,16 @@
 
         <div class="game-grid">
           ${games.map((g, i) => {
-            const hasDuel = g.id === 'conquer' || (window.Duel && Duel.has(g.id));
+            const isBoard = g.id === 'chess' || g.id === 'backgammon';
+            const hasDuel = g.id === 'conquer' || isBoard || (window.Duel && Duel.has(g.id));
+            const subTag = isBoard ? ' · AI & Online' : (window.Duel && Duel.has(g.id) ? ' · 1–2 Kişi' : '');
             return `
             <button class="game-card" data-game="${g.id}" data-cat="${GAME_CATS[g.id] || 'trivia'}" data-duel="${hasDuel ? '1' : '0'}" data-title="${U.esc(U.fold(g.name + ' ' + g.desc))}" style="--gc:${g.colors[0]}">
               <span class="gc-icon">${Icons.game(g.id, 20)}</span>
               <span class="gc-name">${U.esc(g.name)}</span>
               <span class="gc-desc">${U.esc(g.desc)}</span>
               <span class="gc-foot">
-                <span>${CAT_LABELS[GAME_CATS[g.id]] || 'Bilgi'}${window.Duel && Duel.has(g.id) ? ' · 1–2 Kişi' : ''}</span>
+                <span>${CAT_LABELS[GAME_CATS[g.id]] || 'Bilgi'}${subTag}</span>
                 ${bests[i] ? `<span class="gc-best">En iyi <b>${U.formatNumber(bests[i])}</b></span>` : '<span>Oyna</span>'}
               </span>
             </button>`;
@@ -288,6 +294,26 @@
 
       if (loggedIn) {
         const pickAvatar = Profile.getAvatar();
+        const meUser = AuthService.user() || {};
+        const bs = meUser.boardStats || {};
+        const boardCard = (gid, title) => {
+          const st = bs[gid] || { played: 0, wins: 0, draws: 0, losses: 0 };
+          const wr = st.played ? Math.round((st.wins / st.played) * 1000) / 10 : 0;
+          return `
+            <div class="board-stat-card">
+              <div class="bs-head">
+                <span class="bs-icon">${Icons.game(gid, 18)}</span>
+                <b>${title}</b>
+                <span class="bs-rate num">${st.played ? `%${wr}` : '—'}</span>
+              </div>
+              <div class="bs-metrics">
+                <div><b class="num">${st.played || 0}</b><span>Maç</span></div>
+                <div><b class="num">${st.wins || 0}</b><span>Galibiyet</span></div>
+                <div><b class="num">${st.draws || 0}</b><span>Berabere</span></div>
+                <div><b class="num">${st.losses || 0}</b><span>Mağlubiyet</span></div>
+              </div>
+            </div>`;
+        };
         const el = this.renderShell('profile', `
           <div class="profile-hero">
             <div class="ph-avatar">${pickAvatar}</div>
@@ -303,6 +329,12 @@
             <div class="stat"><b>${s.wins || 0}</b><span>Galibiyet</span></div>
             <div class="stat"><b>${U.formatNumber(s.totalScore || 0)}</b><span>Toplam Puan</span></div>
             <div class="stat"><b>${(s.gamesPlayed || []).length}/${games.length}</b><span>Farklı Oyun</span></div>
+          </div>
+
+          <h3 class="section-title">Masa Oyunları Kariyeri <span>AI & Online</span></h3>
+          <div class="board-stats-grid">
+            ${boardCard('chess', 'Satranç')}
+            ${boardCard('backgammon', 'Tavla')}
           </div>
 
           <div class="avatar-box">
@@ -400,8 +432,32 @@
     async scores(selected) {
       this.cleanup();
       const gid = selected || (games[0] && games[0].id);
-      const list = await ScoreService.top(gid, 20);
+      const isBoard = gid === 'chess' || gid === 'backgammon';
+      const list = isBoard
+        ? await BoardService.leaderboard(gid, 20)
+        : await ScoreService.top(gid, 20);
       const me = AuthService.user();
+
+      const rowsHtml = list.length ? `<ol class="leaderboard">
+        ${list.map((r, i) => {
+          const lvl = Profile.getLevelInfo(r.xp || 0).level;
+          const isMe = me && r.userId === me.id;
+          if (isBoard) {
+            return `<li class="${isMe ? 'is-me' : ''}">
+              <span class="lb-rank">${i + 1}</span>
+              <span class="lb-av">${r.avatar || Icons.svg('user', 16)}</span>
+              <span class="lb-name">${U.esc(r.name)} <span class="lvl-pill">Sv.${lvl}</span><small>${r.played} maç · ${r.wins}G ${r.draws}B ${r.losses}M</small></span>
+              <span class="lb-score">%${r.winRate}<small class="lb-sub">${r.played} maç</small></span>
+            </li>`;
+          }
+          return `<li class="${isMe ? 'is-me' : ''}">
+            <span class="lb-rank">${i + 1}</span>
+            <span class="lb-av">${r.avatar || Icons.svg('user', 16)}</span>
+            <span class="lb-name">${U.esc(r.name)} <span class="lvl-pill">Sv.${lvl}</span><small>${U.esc(r.detail)} · ${new Date(r.date).toLocaleDateString('tr-TR')}</small></span>
+            <span class="lb-score">${U.formatNumber(r.score)}</span>
+          </li>`;
+        }).join('')}
+      </ol>` : `<p class="empty">${isBoard ? 'Bu oyunda henüz kayıtlı Yapay Zekâ veya Online maç yok.' : 'Bu oyunda henüz üye skoru yok. İlk kaydı sen oluştur.'}</p>`;
 
       const el = this.renderShell('scores', `
         ${!me ? `<div class="guest-notice compact">
@@ -411,18 +467,8 @@
         <div class="tabs">
           ${games.map((g) => `<button class="tab ${g.id === gid ? 'active' : ''}" data-tab="${g.id}">${Icons.game(g.id, 15)}<span>${U.esc(g.name)}</span></button>`).join('')}
         </div>
-        ${list.length ? `<ol class="leaderboard">
-          ${list.map((r, i) => {
-            const lvl = Profile.getLevelInfo(r.xp || 0).level;
-            const isMe = me && r.userId === me.id;
-            return `<li class="${isMe ? 'is-me' : ''}">
-              <span class="lb-rank">${i + 1}</span>
-              <span class="lb-av">${r.avatar || Icons.svg('user', 16)}</span>
-              <span class="lb-name">${U.esc(r.name)} <span class="lvl-pill">Sv.${lvl}</span><small>${U.esc(r.detail)} · ${new Date(r.date).toLocaleDateString('tr-TR')}</small></span>
-              <span class="lb-score">${U.formatNumber(r.score)}</span>
-            </li>`;
-          }).join('')}
-        </ol>` : `<p class="empty">Bu oyunda henüz üye skoru yok. İlk kaydı sen oluştur.</p>`}
+        ${isBoard ? `<div class="board-lb-note">${Icons.svg('info', 14)}<span>Kazanma oranı sıralamasına yalnızca <b>Yapay Zekâ</b> ve <b>Online Oda</b> maçları dahil edilir.</span></div>` : ''}
+        ${rowsHtml}
       `, { title: 'Üye Sıralaması' });
 
       el.querySelectorAll('[data-tab]').forEach((b) => b.addEventListener('click', () => { Sound.click(); this.scores(b.dataset.tab); }));

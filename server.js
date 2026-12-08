@@ -56,6 +56,7 @@ function publicUser(u) {
     avatar: u.avatar || '🧠',
     xp: u.xp || 0,
     stats: u.stats || { played: 0, wins: 0, totalScore: 0, winStreak: 0, bestWinStreak: 0, gamesPlayed: [] },
+    boardStats: u.boardStats || {},
     achievements: u.achievements || {},
     createdAt: u.createdAt,
   };
@@ -211,6 +212,75 @@ async function handleApi(req, res, urlObj) {
     }
     saveDB();
     return json(res, 200, { user: publicUser(user) });
+  }
+
+  if (p === '/api/board/result' && req.method === 'POST') {
+    const user = getAuthUser(req);
+    if (!user) return json(res, 401, { error: 'Maç kaydetmek için üye girişi yapmalısınız.' });
+    const body = await readBody(req);
+    const gameId = String(body.gameId || '').trim();
+    const mode = String(body.mode || '').trim();
+    const outcome = String(body.outcome || '').trim();
+    if (!['chess', 'backgammon'].includes(gameId)) {
+      return json(res, 400, { error: 'Geçersiz masa oyunu.' });
+    }
+    if (!['ai', 'online'].includes(mode)) {
+      return json(res, 400, { error: 'Sadece Yapay Zekâ ve Online maçlar kaydedilir.' });
+    }
+    if (!['win', 'draw', 'loss'].includes(outcome)) {
+      return json(res, 400, { error: 'Geçersiz maç sonucu.' });
+    }
+
+    if (!user.boardStats || typeof user.boardStats !== 'object') user.boardStats = {};
+    const cur = user.boardStats[gameId] || {
+      played: 0, wins: 0, draws: 0, losses: 0,
+      aiPlayed: 0, aiWins: 0, onlinePlayed: 0, onlineWins: 0,
+    };
+    cur.played += 1;
+    if (outcome === 'win') cur.wins += 1;
+    else if (outcome === 'draw') cur.draws += 1;
+    else cur.losses += 1;
+    if (mode === 'ai') {
+      cur.aiPlayed = (cur.aiPlayed || 0) + 1;
+      if (outcome === 'win') cur.aiWins = (cur.aiWins || 0) + 1;
+    } else {
+      cur.onlinePlayed = (cur.onlinePlayed || 0) + 1;
+      if (outcome === 'win') cur.onlineWins = (cur.onlineWins || 0) + 1;
+    }
+    cur.lastMatchAt = new Date().toISOString();
+    user.boardStats[gameId] = cur;
+    saveDB();
+    return json(res, 200, { boardStats: user.boardStats, user: publicUser(user) });
+  }
+
+  if (p === '/api/board/leaderboard' && req.method === 'GET') {
+    const gameId = String(urlObj.searchParams.get('gameId') || '').trim();
+    if (!['chess', 'backgammon'].includes(gameId)) {
+      return json(res, 400, { error: 'Geçersiz masa oyunu.' });
+    }
+    const limit = Math.min(50, Math.max(1, parseInt(urlObj.searchParams.get('limit') || '20', 10)));
+    const list = Object.values(db.users)
+      .map((u) => {
+        const s = u.boardStats && u.boardStats[gameId];
+        if (!s || !s.played) return null;
+        const wins = s.wins || 0;
+        const winRate = Math.round((wins / s.played) * 1000) / 10;
+        return {
+          userId: u.id,
+          name: u.username,
+          avatar: u.avatar || '🧠',
+          xp: u.xp || 0,
+          played: s.played,
+          wins,
+          draws: s.draws || 0,
+          losses: s.losses || 0,
+          winRate,
+          lastMatchAt: s.lastMatchAt || '',
+        };
+      })
+      .filter(Boolean)
+      .sort((a, b) => (b.winRate - a.winRate) || (b.wins - a.wins) || (b.played - a.played) || (b.xp - a.xp));
+    return json(res, 200, { leaderboard: list.slice(0, limit) });
   }
 
   if (p === '/api/scores' && req.method === 'GET') {

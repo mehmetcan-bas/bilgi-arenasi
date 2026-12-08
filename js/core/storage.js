@@ -148,9 +148,40 @@
     },
   };
 
+  const BoardService = {
+    async record({ gameId, mode, outcome }) {
+      if (mode !== 'ai' && mode !== 'online') {
+        return { saved: false, localOnly: true };
+      }
+      if (!AuthService.isLoggedIn()) {
+        return { saved: false, guest: true };
+      }
+      try {
+        const res = await api('/api/board/result', {
+          method: 'POST',
+          body: { gameId, mode, outcome },
+        });
+        if (res && res.user) currentUser = res.user;
+        return { saved: true, guest: false, boardStats: res.boardStats || {} };
+      } catch (e) {
+        return { saved: false, guest: false, error: e.message };
+      }
+    },
+
+    async leaderboard(gameId, n = 20) {
+      try {
+        const { leaderboard } = await api(`/api/board/leaderboard?gameId=${encodeURIComponent(gameId)}&limit=${n}`);
+        return leaderboard || [];
+      } catch (e) {
+        return [];
+      }
+    },
+  };
+
   window.Store = Store;
   window.Settings = Settings;
   window.AuthService = AuthService;
   window.Profile = Profile;
   window.ScoreService = ScoreService;
+  window.BoardService = BoardService;
 })();

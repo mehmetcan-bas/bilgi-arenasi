@@ -55,19 +55,22 @@
     castle: '<path d="M22 20v-9H2v9a2 2 0 0 0 2 2h16a2 2 0 0 0 2-2Z"/><path d="M18 11V4H6v7"/><path d="M15 22v-4a3 3 0 0 0-3-3a3 3 0 0 0-3 3v4"/><path d="M22 11V9"/><path d="M2 11V9"/><path d="M6 4V2"/><path d="M18 4V2"/><path d="M10 4V2"/><path d="M14 4V2"/>',
     wifi: '<path d="M12 20h.01"/><path d="M2 8.82a15 15 0 0 1 20 0"/><path d="M5 12.859a10 10 0 0 1 14 0"/><path d="M8.5 16.429a5 5 0 0 1 7 0"/>',
     copy: '<rect width="14" height="14" x="8" y="8" rx="2" ry="2"/><path d="M4 16c-1.1 0-2-.9-2-2V4c0-1.1.9-2 2-2h10c1.1 0 2 .9 2 2"/>',
+    chess: '<path d="M12 2v4"/><path d="M10 4h4"/><path d="M8 9c0-2 1.8-3 4-3s4 1 4 3c0 1.4-.9 2.4-1.5 3.2L16 17H8l1.5-4.8C8.9 11.4 8 10.4 8 9z"/><path d="M6 21h12"/><path d="M7 17h10l1 4H6l1-4z"/>',
+    dice: '<rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/>',
   };
 
   const GAME = {
     passaparola: 'wheel', quiz: 'help', millionaire: 'gem', truefalse: 'toggle', wordgame: 'puzzle',
     flags: 'globe', hangman: 'gallows', wordle: 'grid', math: 'calc', mathdoku: 'mathdoku', taboo: 'ban', timeline: 'hourglass',
-    conquer: 'castle', trivia_duel: 'swords', math_duel: 'calc', flags_duel: 'globe', hangman_duel: 'gallows', passaparola_duel: 'wheel',
+    conquer: 'castle', chess: 'chess', backgammon: 'dice',
+    trivia_duel: 'swords', math_duel: 'calc', flags_duel: 'globe', hangman_duel: 'gallows', passaparola_duel: 'wheel',
   };
 
   const ACH = {
     member_club: 'shield', first_game: 'target', games_10: 'games', games_25: 'flame', explorer: 'compass',
     all_games: 'star', win_streak_3: 'zap', score_1000: 'gem', score_5000: 'crown', pp_master: 'wheel',
     quiz_ace: 'help', millionaire_safe: 'buoy', millionaire_win: 'coins', wordle_fast: 'grid', math_wiz: 'calc',
-    mathdoku_pro: 'mathdoku', flags_pro: 'flag',
+    mathdoku_pro: 'mathdoku', flags_pro: 'flag', chess_win: 'chess', backgammon_win: 'dice', board_master: 'trophy',
   };
 
   function svg(name, size = 20, sw = 1.75) {

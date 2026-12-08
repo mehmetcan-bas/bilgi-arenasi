@@ -80,6 +80,28 @@
     has(parentId) { return !!modes[parentId]; },
     start(app, parentId) { return modes[parentId] && modes[parentId](app); },
 
+    async createRoom(gameId, name, config = {}) {
+      const data = await roomReq('/api/rooms', { gameId, name, config });
+      return makeRoomClient({
+        code: data.code,
+        playerId: data.playerId,
+        seat: 0,
+        players: data.players,
+        config,
+      });
+    },
+
+    async joinRoom(code, name) {
+      const data = await roomReq(`/api/rooms/${encodeURIComponent(code)}/join`, { name });
+      return makeRoomClient({
+        code: data.code,
+        playerId: data.playerId,
+        seat: 1,
+        players: data.players,
+        config: data.config || {},
+      });
+    },
+
     setup(app, game, opts, onStart) {
       if (typeof opts === 'function') { onStart = opts; opts = {}; }
       opts = opts || {};
@@ -334,6 +356,255 @@
         Sound.click();
         app.home();
       });
+    },
+
+    boardSetup(app, game, opts, onStart) {
+      if (typeof opts === 'function') { onStart = opts; opts = {}; }
+      opts = opts || {};
+      let mode = 'ai';
+      let diff = 'medium';
+      let side = opts.defaultSide || 'white';
+      let activeRoom = null;
+      let handedOff = false;
+
+      const defaultMe = AuthService.isLoggedIn() ? Profile.getName() : 'Oyuncu';
+      const sides = opts.sides || [['white', 'Beyaz'], ['random', 'Rastgele'], ['black', 'Siyah']];
+      const diffs = opts.difficulties || [['easy', 'Kolay'], ['medium', 'Orta'], ['hard', 'Zor']];
+
+      const el = app.render(`
+        ${app.header(game.name)}
+        <div class="content intro">
+          <div class="intro-head">
+            <div class="intro-icon" style="--gc:${game.colors[0]}">${Icons.game(game.id, 24)}</div>
+            <p>${U.esc(game.desc)}</p>
+          </div>
+          ${opts.rules ? `<div class="rules">${opts.rules}</div>` : ''}
+
+          <div class="choice-title">Oyun Modu</div>
+          <div class="tabs" style="margin-bottom:12px">
+            <button type="button" class="tab active" data-bmode="ai">${Icons.svg('zap', 14)}<span>Yapay Zekâ</span></button>
+            <button type="button" class="tab" data-bmode="local">${Icons.svg('users', 14)}<span>Aynı Cihaz</span></button>
+            <button type="button" class="tab" data-bmode="online">${Icons.svg('wifi', 14)}<span>Online Oda</span></button>
+          </div>
+
+          <div id="bpanel-ai">
+            <div class="choice-title">Yapay Zekâ Seviyesi</div>
+            <div class="chips" style="margin-bottom:12px">
+              ${diffs.map(([id, label]) => `<button type="button" class="chip ${id === diff ? 'active' : ''}" data-bdiff="${id}">${label}</button>`).join('')}
+            </div>
+            <div class="choice-title">${U.esc(opts.sideLabel || 'Tarafın')}</div>
+            <div class="chips" style="margin-bottom:14px">
+              ${sides.map(([id, label]) => `<button type="button" class="chip ${id === side ? 'active' : ''}" data-bside="${id}">${label}</button>`).join('')}
+            </div>
+            <p class="muted small" style="margin:0 0 12px">Üye girişiyle oynanan Yapay Zekâ maçları başarı sıralamasına eklenir.</p>
+            <button type="button" class="btn primary block big" id="bstart-ai">Maça Başla</button>
+          </div>
+
+          <div id="bpanel-local" style="display:none">
+            <div class="duel-inputs">
+              <label class="field">
+                <span>${U.esc(opts.p1Label || 'Beyaz (1. Oyuncu)')}</span>
+                <input id="bp1" maxlength="16" value="${U.esc(defaultMe)}" placeholder="Oyuncu 1">
+              </label>
+              <label class="field">
+                <span>${U.esc(opts.p2Label || 'Siyah (2. Oyuncu)')}</span>
+                <input id="bp2" maxlength="16" value="Oyuncu 2" placeholder="Oyuncu 2">
+              </label>
+            </div>
+            <p class="muted small" style="margin:0 0 12px">Aynı cihaz maçları sıralamaya dahil edilmez.</p>
+            <button type="button" class="btn primary block big" id="bstart-local">Maça Başla</button>
+          </div>
+
+          <div id="bpanel-online" style="display:none">
+            <label class="field" style="margin-bottom:10px">
+              <span>Senin Adın</span>
+              <input id="boname" maxlength="16" value="${U.esc(defaultMe)}" placeholder="Adın">
+            </label>
+            <div class="room-box" id="boroom-lobby">
+              <div class="room-col">
+                <b>Oda Kur</b>
+                <p>Arkadaşına 5 haneli oda kodunu gönder.</p>
+                <button type="button" class="btn primary block" id="bohost">Oda Oluştur</button>
+              </div>
+              <div class="room-sep"><span>veya</span></div>
+              <div class="room-col">
+                <b>Odaya Katıl</b>
+                <input class="room-code-input" id="bocode-in" maxlength="5" placeholder="KODU GİR" autocomplete="off">
+                <button type="button" class="btn ghost block" id="bojoin">Katıl</button>
+              </div>
+            </div>
+            <div class="room-wait" id="bowait" style="display:none">
+              <span class="small muted">Oda Kodu</span>
+              <div class="room-code" id="bocode-out">-----</div>
+              <button type="button" class="btn ghost small" id="bocopy">${Icons.svg('copy', 14)} Kodu Kopyala</button>
+              <p class="wait-pulse">Rakip bağlanıyor…</p>
+              <button type="button" class="btn ghost small" id="bocancel">İptal</button>
+            </div>
+            <p class="auth-err" id="boerr"></p>
+          </div>
+        </div>`);
+
+      app.bindBack(el);
+      app.setCleanup(() => { if (!handedOff && activeRoom) activeRoom.close(); });
+      const $ = (s) => el.querySelector(s);
+
+      el.querySelectorAll('[data-bmode]').forEach((b) => b.addEventListener('click', () => {
+        Sound.click();
+        mode = b.dataset.bmode;
+        el.querySelectorAll('[data-bmode]').forEach((x) => x.classList.toggle('active', x === b));
+        $('#bpanel-ai').style.display = mode === 'ai' ? '' : 'none';
+        $('#bpanel-local').style.display = mode === 'local' ? '' : 'none';
+        $('#bpanel-online').style.display = mode === 'online' ? '' : 'none';
+      }));
+
+      el.querySelectorAll('[data-bdiff]').forEach((b) => b.addEventListener('click', () => {
+        Sound.click();
+        diff = b.dataset.bdiff;
+        el.querySelectorAll('[data-bdiff]').forEach((x) => x.classList.toggle('active', x === b));
+      }));
+
+      el.querySelectorAll('[data-bside]').forEach((b) => b.addEventListener('click', () => {
+        Sound.click();
+        side = b.dataset.bside;
+        el.querySelectorAll('[data-bside]').forEach((x) => x.classList.toggle('active', x === b));
+      }));
+
+      $('#bstart-ai').addEventListener('click', () => {
+        Sound.click();
+        const humanSeat = side === 'white' ? 0 : side === 'black' ? 1 : (Math.random() < 0.5 ? 0 : 1);
+        const me = defaultMe || 'Oyuncu';
+        const diffName = diffs.find((d) => d[0] === diff)[1];
+        const aiName = `Yapay Zekâ (${diffName})`;
+        const names = humanSeat === 0 ? [me, aiName] : [aiName, me];
+        handedOff = true;
+        onStart({ mode: 'ai', diff, humanSeat, names });
+      });
+
+      $('#bstart-local').addEventListener('click', () => {
+        Sound.click();
+        const n1 = ($('#bp1').value || '').trim() || 'Beyaz';
+        const n2 = ($('#bp2').value || '').trim() || 'Siyah';
+        handedOff = true;
+        onStart({ mode: 'local', humanSeat: 0, names: [n1, n2] });
+      });
+
+      $('#bohost').addEventListener('click', async () => {
+        const name = ($('#boname').value || '').trim() || 'Oyuncu 1';
+        $('#boerr').textContent = '';
+        $('#bohost').disabled = true;
+        try {
+          activeRoom = await Duel.createRoom(game.id, name, { createdAt: Date.now() });
+          $('#boroom-lobby').style.display = 'none';
+          $('#bowait').style.display = '';
+          $('#bocode-out').textContent = activeRoom.code;
+          Sound.correct();
+          activeRoom.on('join', (p) => {
+            if (handedOff) return;
+            handedOff = true;
+            activeRoom.players = p.players;
+            activeRoom.names = p.players.map((x) => x.name);
+            Sound.win();
+            onStart({ mode: 'online', seat: 0, humanSeat: 0, names: activeRoom.names, room: activeRoom });
+          });
+        } catch (err) {
+          Sound.wrong();
+          $('#bohost').disabled = false;
+          $('#boerr').textContent = err.message;
+        }
+      });
+
+      $('#bocopy').addEventListener('click', async () => {
+        const code = $('#bocode-out').textContent.trim();
+        try { await navigator.clipboard.writeText(code); app.toast(`Kod kopyalandı: ${code}`); }
+        catch (e) { app.toast(`Oda kodu: ${code}`); }
+      });
+
+      $('#bocancel').addEventListener('click', () => {
+        if (activeRoom) { activeRoom.close(); activeRoom = null; }
+        $('#bowait').style.display = 'none';
+        $('#boroom-lobby').style.display = '';
+        $('#bohost').disabled = false;
+      });
+
+      $('#bojoin').addEventListener('click', async () => {
+        const code = ($('#bocode-in').value || '').trim().toUpperCase();
+        const name = ($('#boname').value || '').trim() || 'Oyuncu 2';
+        $('#boerr').textContent = '';
+        if (code.length < 4) { $('#boerr').textContent = 'Geçerli bir oda kodu gir.'; return; }
+        $('#bojoin').disabled = true;
+        try {
+          activeRoom = await Duel.joinRoom(code, name);
+          handedOff = true;
+          Sound.correct();
+          onStart({ mode: 'online', seat: 1, humanSeat: 1, names: activeRoom.names, room: activeRoom });
+        } catch (err) {
+          Sound.wrong();
+          $('#bojoin').disabled = false;
+          $('#boerr').textContent = err.message;
+        }
+      });
+    },
+
+    async boardResult(app, { gameId, mode, outcome, title, detail = '', stats = [], extraHtml = '', onReplay }) {
+      app.cleanup();
+      const g = app.games.find((x) => x.id === gameId);
+      let sub = { saved: false, localOnly: mode === 'local', guest: !AuthService.isLoggedIn() };
+      let achRes = { xpEarned: 0, levelUp: false, level: 1, newlyUnlocked: [] };
+
+      if (mode === 'ai' || mode === 'online') {
+        sub = await BoardService.record({ gameId, mode, outcome });
+        const pts = outcome === 'win' ? 120 : outcome === 'draw' ? 60 : 25;
+        achRes = await Achievements.recordGame({ gameId, score: pts, win: outcome === 'win', detail });
+      }
+
+      if (outcome === 'win' || mode === 'local') Sound.win();
+      else if (outcome === 'draw') Sound.click();
+      else Sound.lose();
+      U.vibrate(outcome === 'win' ? [60, 40, 60] : 160);
+
+      let badgeHtml = '';
+      if (mode === 'local') {
+        badgeHtml = `<div class="badge">${Icons.svg('users', 13)} Aynı Cihaz · Sıralamaya dahil değil</div>`;
+      } else if (sub.guest) {
+        badgeHtml = `<div class="badge guest-badge">${Icons.svg('lock', 13)} Misafir · Kayıt için giriş yap</div>`;
+      } else if (sub.saved) {
+        badgeHtml = `<div class="badge gold">${Icons.svg('trophy', 13)} Kariyere ve sıralamaya kaydedildi</div>`;
+      }
+
+      const xpBadge = (mode === 'ai' || mode === 'online')
+        ? `<div class="badge xp-badge">+${achRes.xpEarned} XP${achRes.levelUp ? ` · Seviye ${achRes.level}` : ''}</div>`
+        : '';
+
+      const achHtml = achRes.newlyUnlocked && achRes.newlyUnlocked.length
+        ? `<div class="unlocked-banner">${achRes.newlyUnlocked.map((a) =>
+            `<div class="ub-item"><span>${Icons.ach(a.id, 18)}</span><div><b>${U.esc(a.name)}</b><small>Yeni başarım · +${a.xp} XP</small></div></div>`).join('')}</div>`
+        : '';
+
+      const el = app.render(`
+        <div class="result">
+          <div class="result-kicker">${Icons.game(gameId, 16)}<span>${U.esc(g ? g.name : '')}${detail ? ` · ${U.esc(detail)}` : ''}</span></div>
+          <h2>${U.esc(title)}</h2>
+          <div class="result-badges">${badgeHtml}${xpBadge}</div>
+          ${achHtml}
+          ${stats.length ? `<div class="stats">${stats.map(([k, v]) => `<div class="stat"><b>${U.esc(v)}</b><span>${U.esc(k)}</span></div>`).join('')}</div>` : ''}
+          ${extraHtml}
+          <div class="result-actions">
+            ${sub.guest && mode !== 'local' ? `<button class="btn primary block span-2" data-act="auth">Sıralama için Giriş Yap / Kayıt Ol</button>` : ''}
+            <button class="btn ${sub.guest && mode !== 'local' ? 'ghost' : 'primary'} block span-2" data-act="again">${Icons.svg('reload', 16)} Tekrar oyna</button>
+            <button class="btn ghost block" data-act="scores">${Icons.svg('trophy', 16)} Sıralama</button>
+            <button class="btn ghost block" data-act="home">${Icons.svg('home', 16)} Ana menü</button>
+          </div>
+        </div>`, 'screen-result');
+
+      const authBtn = el.querySelector('[data-act="auth"]');
+      if (authBtn) authBtn.addEventListener('click', () => { Sound.click(); app.profile('register'); });
+      el.querySelector('[data-act="again"]').addEventListener('click', () => {
+        Sound.click();
+        if (onReplay) onReplay();
+        else app.startGame(gameId);
+      });
+      el.querySelector('[data-act="scores"]').addEventListener('click', () => { Sound.click(); app.scores(gameId); });
+      el.querySelector('[data-act="home"]').addEventListener('click', () => { Sound.click(); app.home(); });
     },
   };
 
