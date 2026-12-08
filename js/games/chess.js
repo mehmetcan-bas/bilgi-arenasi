@@ -444,47 +444,56 @@
     return top[Math.floor(Math.random() * top.length)].move;
   }
 
-  // --- SVG Piece Art (uniform crisp rendering on every OS) ---
-  function pieceSvg(piece) {
+  // --- Staunton SVG Piece Art (uniform crisp rendering on every OS) ---
+  function pieceSvg(piece, cls = 'ch-svg') {
     if (!piece) return '';
     const isW = piece === piece.toUpperCase();
-    const fill = isW ? '#F8FAFC' : '#1E2430';
-    const stroke = isW ? '#0F172A' : '#E2E8F0';
-    const detail = isW ? '#334155' : '#94A3B8';
+    const fill = isW ? '#FAF8F5' : '#1A1F2B';
+    const stroke = isW ? '#111827' : '#E2E8F0';
+    const detail = isW ? '#475569' : '#94A3B8';
+    const base = isW ? '#E2E8F0' : '#0F131C';
     const t = piece.toUpperCase();
     let shapes = '';
     if (t === 'P') {
-      shapes = `<circle cx="22.5" cy="14" r="5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
-        <path d="M16 33c1.5-5 3.5-8 6.5-8s5 3 6.5 8H16z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
-        <rect x="13" y="33" width="19" height="4" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      shapes = `<circle cx="22.5" cy="13.5" r="4.6" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+        <path d="M18.5 18.5h8c-.8 3.2-1 6 3 13H15.5c4-7 3.8-9.8 3-13z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        <rect x="13" y="31.5" width="19" height="3.2" rx="1.2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+        <rect x="11.5" y="34.8" width="22" height="3.2" rx="1.4" fill="${base}" stroke="${stroke}" stroke-width="1.8"/>`;
     } else if (t === 'R') {
-      shapes = `<path d="M12 10h4v4h4v-4h5v4h4v-4h4v8l-3 3v12H15V21l-3-3v-8z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
-        <rect x="12" y="33" width="21" height="4" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>
-        <path d="M16 20h13" stroke="${detail}" stroke-width="1.5"/>`;
+      shapes = `<path d="M12.5 9.5h4.2v3.5h3.8V9.5h4V13h3.8V9.5h4.2v6.2l-3 2.8v11h-14v-11l-3-2.8z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M15.5 18.5h14M15.5 29.5h14" stroke="${detail}" stroke-width="1.4" stroke-linecap="round"/>
+        <rect x="12" y="29.5" width="21" height="3.2" rx="1.2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+        <rect x="10.5" y="32.8" width="24" height="4" rx="1.4" fill="${base}" stroke="${stroke}" stroke-width="1.8"/>`;
     } else if (t === 'N') {
-      shapes = `<path d="M14 33c0-6 3-9 6-12-2.5 0-5 1-7 2-1-4 1.5-9 6-12 1-2 2-3 4-3 1 1 1.5 2 1.5 3 4 1.5 7 6 7 12v10H14z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
-        <circle cx="19" cy="16" r="1.3" fill="${stroke}"/>
-        <rect x="12" y="33" width="21" height="4" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      shapes = `<path d="M14 31.5c.3-5.2 2.8-8.2 5.4-10.8-2.2.2-4.6 1-6.5 2-.7-1.6 0-4.8 2.2-7.8 1.5-2 3-3.6 4.4-4.7l1-2.5 2.4 1.6c4.8 1.2 8.4 5.5 8.6 12.2v10H14z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        <circle cx="19" cy="15.2" r="1.3" fill="${stroke}"/>
+        <path d="M23.5 13c2.5 2 3.8 5.2 3.8 11" fill="none" stroke="${detail}" stroke-width="1.5" stroke-linecap="round"/>
+        <rect x="11.5" y="31.5" width="22" height="3.2" rx="1.2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+        <rect x="10.5" y="34.8" width="24" height="3.4" rx="1.4" fill="${base}" stroke="${stroke}" stroke-width="1.8"/>`;
     } else if (t === 'B') {
-      shapes = `<circle cx="22.5" cy="9" r="2.3" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
-        <path d="M15 32c0-7 2.5-15 7.5-19 5 4 7.5 12 7.5 19H15z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M19 20l7-5M19 26h7" stroke="${detail}" stroke-width="1.6" stroke-linecap="round"/>
-        <rect x="12" y="33" width="21" height="4" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      shapes = `<circle cx="22.5" cy="8.5" r="2.2" fill="${fill}" stroke="${stroke}" stroke-width="1.7"/>
+        <path d="M15.5 30c-.2-6.5 2.5-13.8 7-18 4.5 4.2 7.2 11.5 7 18h-14z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M19.5 18.8l6-4.5M18 25.5h9" stroke="${detail}" stroke-width="1.5" stroke-linecap="round"/>
+        <rect x="12" y="30" width="21" height="3.2" rx="1.2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+        <rect x="10.5" y="33.3" width="24" height="3.8" rx="1.4" fill="${base}" stroke="${stroke}" stroke-width="1.8"/>`;
     } else if (t === 'Q') {
-      shapes = `<circle cx="11" cy="14" r="2" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
-        <circle cx="17" cy="10" r="2" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
-        <circle cx="22.5" cy="8.5" r="2" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
-        <circle cx="28" cy="10" r="2" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
-        <circle cx="34" cy="14" r="2" fill="${fill}" stroke="${stroke}" stroke-width="1.6"/>
-        <path d="M12 16l4 11 1-14 5.5 12L28 13l1 14 4-11-2 17H14l-2-17z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
-        <rect x="12" y="33" width="21" height="4" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      shapes = `<circle cx="10.5" cy="14" r="1.8" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+        <circle cx="16.2" cy="10" r="1.8" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+        <circle cx="22.5" cy="8.2" r="1.9" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+        <circle cx="28.8" cy="10" r="1.8" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+        <circle cx="34.5" cy="14" r="1.8" fill="${fill}" stroke="${stroke}" stroke-width="1.5"/>
+        <path d="M11.5 16l4 10 1.2-13.2 5.8 11.4 5.8-11.4 1.2 13.2 4-10-2.5 14H14l-2.5-14z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M15 27.5h15" stroke="${detail}" stroke-width="1.4" stroke-linecap="round"/>
+        <rect x="12" y="30" width="21" height="3.2" rx="1.2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+        <rect x="10.5" y="33.3" width="24" height="3.8" rx="1.4" fill="${base}" stroke="${stroke}" stroke-width="1.8"/>`;
     } else if (t === 'K') {
-      shapes = `<path d="M22.5 6v7M19 9.5h7" stroke="${stroke}" stroke-width="2.2" stroke-linecap="round"/>
-        <path d="M14 23c0-5 3.5-8 8.5-8s8.5 3 8.5 8l-2.5 10h-12L14 23z" fill="${fill}" stroke="${stroke}" stroke-width="2" stroke-linejoin="round"/>
-        <path d="M16 28h13" stroke="${detail}" stroke-width="1.6"/>
-        <rect x="12" y="33" width="21" height="4" rx="1.5" fill="${fill}" stroke="${stroke}" stroke-width="2"/>`;
+      shapes = `<path d="M22.5 5.5v6.5M19.5 8.8h6" stroke="${stroke}" stroke-width="2.1" stroke-linecap="round"/>
+        <path d="M13.5 22c0-5 3.6-8.2 9-8.2s9 3.2 9 8.2l-2.8 8H16.3L13.5 22z" fill="${fill}" stroke="${stroke}" stroke-width="1.8" stroke-linejoin="round"/>
+        <path d="M16 26h13M22.5 14.2V26" stroke="${detail}" stroke-width="1.4" stroke-linecap="round"/>
+        <rect x="12" y="30" width="21" height="3.2" rx="1.2" fill="${fill}" stroke="${stroke}" stroke-width="1.8"/>
+        <rect x="10.5" y="33.3" width="24" height="3.8" rx="1.4" fill="${base}" stroke="${stroke}" stroke-width="1.8"/>`;
     }
-    return `<svg class="ch-svg" viewBox="0 0 45 45" aria-hidden="true">${shapes}</svg>`;
+    return `<svg class="${cls}" viewBox="0 0 45 45" aria-hidden="true">${shapes}</svg>`;
   }
 
   window.ChessEngine = {
@@ -529,40 +538,52 @@
     let over = false;
     let aiTimer = null;
     let promoPending = null;
+    let boardTheme = (window.Store && Store.get('chessTheme', 'slate')) || 'slate';
     let cleanupRoom = () => {};
+    let dragState = null; // { fromSq, startX, startY, active, ghost }
+    let suppressNextClick = false;
 
     const isOnline = cfg.mode === 'online';
     const isAI = cfg.mode === 'ai';
+    const themes = [['slate', 'Arduvaz'], ['emerald', 'Zümrüt'], ['wood', 'Ahşap']];
 
     const el = app.render(`
       ${app.header('Satranç', () => { cleanupRoom(); app.confirm('Maçtan çıkılsın mı?', () => app.home()); })}
       <div class="content ch-wrap">
-        <div class="ch-players">
-          <div class="ch-player" id="ch-p0">
-            <span class="ch-swatch w"></span>
-            <div class="ch-pmeta"><b id="ch-n0">${U.esc(cfg.names[0])}</b><small id="ch-c0"></small></div>
-            <span class="ch-turn-tag" id="ch-t0">Sıra</span>
+        <div class="ch-layout">
+          <div class="ch-top-meta">
+            <div class="ch-players">
+              <div class="ch-player" id="ch-p0">
+                <span class="ch-swatch w"></span>
+                <div class="ch-pmeta"><b id="ch-n0">${U.esc(cfg.names[0])}</b><div class="ch-caps" id="ch-c0"></div></div>
+                <span class="ch-turn-tag" id="ch-t0">Sıra</span>
+              </div>
+              <div class="ch-player" id="ch-p1">
+                <span class="ch-swatch b"></span>
+                <div class="ch-pmeta"><b id="ch-n1">${U.esc(cfg.names[1])}</b><div class="ch-caps" id="ch-c1"></div></div>
+                <span class="ch-turn-tag" id="ch-t1">Sıra</span>
+              </div>
+            </div>
+            <div class="ch-status" id="ch-status">Beyaz hamlesini yapıyor…</div>
           </div>
-          <div class="ch-player" id="ch-p1">
-            <span class="ch-swatch b"></span>
-            <div class="ch-pmeta"><b id="ch-n1">${U.esc(cfg.names[1])}</b><small id="ch-c1"></small></div>
-            <span class="ch-turn-tag" id="ch-t1">Sıra</span>
+
+          <div class="ch-board-frame">
+            <div class="ch-board theme-${boardTheme}" id="ch-board"></div>
+          </div>
+
+          <div class="ch-side-bottom">
+            <div class="ch-controls">
+              <button type="button" class="btn ghost small" id="ch-flip">${Icons.svg('reload', 14)} Çevir</button>
+              ${!isOnline ? `<button type="button" class="btn ghost small" id="ch-undo">${Icons.svg('back', 14)} Geri Al</button>` : ''}
+              <button type="button" class="btn danger small" id="ch-resign">Terk Et</button>
+            </div>
+            <div class="ch-themes" role="group" aria-label="Tahta Teması">
+              <span class="small muted">Tahta:</span>
+              ${themes.map(([id, lbl]) => `<button type="button" class="chip ${id === boardTheme ? 'active' : ''}" data-ctheme="${id}">${lbl}</button>`).join('')}
+            </div>
+            <div class="ch-moves" id="ch-moves"></div>
           </div>
         </div>
-
-        <div class="ch-status" id="ch-status">Beyaz hamlesini yapıyor…</div>
-
-        <div class="ch-board-frame">
-          <div class="ch-board" id="ch-board"></div>
-        </div>
-
-        <div class="ch-controls">
-          <button type="button" class="btn ghost small" id="ch-flip">${Icons.svg('reload', 14)} Tahtayı Çevir</button>
-          ${!isOnline ? `<button type="button" class="btn ghost small" id="ch-undo">${Icons.svg('back', 14)} Geri Al</button>` : ''}
-          <button type="button" class="btn danger small" id="ch-resign">Terk Et</button>
-        </div>
-
-        <div class="ch-moves" id="ch-moves"></div>
       </div>
       <div class="modal" id="ch-promo" style="display:none">
         <div class="modal-box">
@@ -570,7 +591,7 @@
           <div class="ch-promo-grid" id="ch-promo-grid"></div>
         </div>
       </div>
-    `);
+    `, 'screen-board screen-chess');
 
     const boardEl = el.querySelector('#ch-board');
     const statusEl = el.querySelector('#ch-status');
@@ -619,7 +640,13 @@
         for (let i = 0; i < start[t.toLowerCase()]; i++) { wCap.push(t.toLowerCase()); wMat += VAL[t]; }
         for (let i = 0; i < start[t]; i++) { bCap.push(t); bMat += VAL[t]; }
       });
-      return { wMat, bMat, diffW: Math.floor((wMat - bMat) / 100), diffB: Math.floor((bMat - wMat) / 100), wCapCount: wCap.length, bCapCount: bCap.length };
+      return { wMat, bMat, diffW: Math.floor((wMat - bMat) / 100), diffB: Math.floor((bMat - wMat) / 100), wCap, bCap };
+    }
+
+    function renderCapturedHtml(list, diff) {
+      const icons = list.slice(0, 12).map((p) => pieceSvg(p, 'ch-cap-svg')).join('');
+      const adv = diff > 0 ? `<span class="ch-adv">+${diff}</span>` : '';
+      return `${icons}${adv || (!icons ? '<span class="muted">Başlangıç</span>' : '')}`;
     }
 
     function renderBoard() {
@@ -635,8 +662,8 @@
       const caps = computeCaptured();
       el.querySelector('#ch-p0').classList.toggle('active', !st.over && turnSeat === 0);
       el.querySelector('#ch-p1').classList.toggle('active', !st.over && turnSeat === 1);
-      el.querySelector('#ch-c0').textContent = caps.diffW > 0 ? `+${caps.diffW} taş` : `${caps.wCapCount} alınan`;
-      el.querySelector('#ch-c1').textContent = caps.diffB > 0 ? `+${caps.diffB} taş` : `${caps.bCapCount} alınan`;
+      el.querySelector('#ch-c0').innerHTML = renderCapturedHtml(caps.wCap, caps.diffW);
+      el.querySelector('#ch-c1').innerHTML = renderCapturedHtml(caps.bCap, caps.diffB);
 
       if (st.over) {
         if (st.type === 'checkmate') {
@@ -673,6 +700,7 @@
           const isDark = (r + c) % 2 === 1;
           const p = state.board[sq];
           const isSel = sq === selected;
+          const isDragSrc = dragState && dragState.active && dragState.fromSq === sq;
           const isLast = state.lastMove && (state.lastMove.from === sq || state.lastMove.to === sq);
           const isChk = st.inCheck && sq === kingSq;
           const leg = legalTargets.get(sq);
@@ -681,7 +709,7 @@
           const fileLbl = vr === 7 ? `<span class="ch-coord file">${FILES[c]}</span>` : '';
           const hint = leg ? (leg.cap ? '<span class="ch-cap-ring"></span>' : '<span class="ch-dot"></span>') : '';
 
-          html.push(`<button type="button" class="ch-sq ${isDark ? 'dark' : 'light'}${isSel ? ' sel' : ''}${isLast ? ' last' : ''}${isChk ? ' in-check' : ''}" data-sq="${sq}" aria-label="${sqName(sq)}">${rankLbl}${fileLbl}${hint}${pieceSvg(p)}</button>`);
+          html.push(`<button type="button" class="ch-sq ${isDark ? 'dark' : 'light'}${isSel ? ' sel' : ''}${isDragSrc ? ' dragging' : ''}${isLast ? ' last' : ''}${isChk ? ' in-check' : ''}" data-sq="${sq}" aria-label="${sqName(sq)}">${rankLbl}${fileLbl}${hint}${pieceSvg(p)}</button>`);
         }
       }
       boardEl.innerHTML = html.join('');
@@ -691,7 +719,9 @@
         const num = (i >> 1) + 1;
         const m1 = state.moves[i].label;
         const m2 = state.moves[i + 1] ? state.moves[i + 1].label : '';
-        pairs.push(`<span class="ch-mv"><b>${num}.</b> ${U.esc(m1)}${m2 ? ` ${U.esc(m2)}` : ''}</span>`);
+        const isCur1 = i === state.moves.length - 1;
+        const isCur2 = i + 1 === state.moves.length - 1;
+        pairs.push(`<span class="ch-mv"><b>${num}.</b> <span class="${isCur1 ? 'cur' : ''}">${U.esc(m1)}</span>${m2 ? ` <span class="${isCur2 ? 'cur' : ''}">${U.esc(m2)}</span>` : ''}</span>`);
       }
       movesEl.innerHTML = pairs.length ? pairs.join('') : '<span class="muted small">Hamleler burada listelenir.</span>';
       movesEl.scrollTop = movesEl.scrollHeight;
@@ -731,24 +761,89 @@
       }));
     }
 
+    function tryMove(fromSq, toSq) {
+      const st = getStatus(state);
+      const matching = st.legal.filter((m) => m.from === fromSq && m.to === toSq);
+      if (matching.length === 1) {
+        executeMove(matching[0]);
+        return true;
+      }
+      if (matching.length > 1) {
+        askPromotion(matching, (chosen) => executeMove(chosen));
+        return true;
+      }
+      return false;
+    }
+
+    function clearDrag() {
+      if (dragState && dragState.ghost) dragState.ghost.remove();
+      dragState = null;
+    }
+
+    boardEl.addEventListener('pointerdown', (e) => {
+      if (!canLocalAct() || e.button > 0) return;
+      const btn = e.target.closest('.ch-sq');
+      if (!btn) return;
+      const sq = Number(btn.dataset.sq);
+      const p = state.board[sq];
+      if (!p || sideOf(p) !== state.turn) return;
+      clearDrag();
+      dragState = { fromSq: sq, piece: p, startX: e.clientX, startY: e.clientY, active: false, ghost: null };
+    });
+
+    const onDocMove = (e) => {
+      if (!dragState) return;
+      const dx = e.clientX - dragState.startX;
+      const dy = e.clientY - dragState.startY;
+      if (!dragState.active && Math.hypot(dx, dy) > 7) {
+        dragState.active = true;
+        selected = dragState.fromSq;
+        const rect = boardEl.getBoundingClientRect();
+        const ghost = document.createElement('div');
+        ghost.className = 'ch-drag-ghost';
+        const size = Math.round(rect.width / 8);
+        ghost.style.width = `${size}px`;
+        ghost.style.height = `${size}px`;
+        ghost.innerHTML = pieceSvg(dragState.piece);
+        document.body.appendChild(ghost);
+        dragState.ghost = ghost;
+        renderBoard();
+      }
+      if (dragState.active && dragState.ghost) {
+        dragState.ghost.style.transform = `translate(${e.clientX}px, ${e.clientY}px) translate(-50%, -50%)`;
+      }
+    };
+
+    const onDocUp = (e) => {
+      if (!dragState) return;
+      const wasActive = dragState.active;
+      const fromSq = dragState.fromSq;
+      clearDrag();
+      if (!wasActive) return;
+
+      suppressNextClick = true;
+      setTimeout(() => { suppressNextClick = false; }, 60);
+      const targetEl = document.elementFromPoint(e.clientX, e.clientY);
+      const sqBtn = targetEl && targetEl.closest && targetEl.closest('.ch-sq');
+      if (sqBtn && boardEl.contains(sqBtn)) {
+        const toSq = Number(sqBtn.dataset.sq);
+        if (toSq !== fromSq && tryMove(fromSq, toSq)) return;
+      }
+      renderBoard();
+    };
+
+    document.addEventListener('pointermove', onDocMove);
+    document.addEventListener('pointerup', onDocUp);
+    document.addEventListener('pointercancel', clearDrag);
+
     boardEl.addEventListener('click', (e) => {
+      if (suppressNextClick) { suppressNextClick = false; return; }
       const btn = e.target.closest('.ch-sq');
       if (!btn || !canLocalAct()) return;
       const sq = Number(btn.dataset.sq);
       const p = state.board[sq];
 
-      if (selected >= 0) {
-        const st = getStatus(state);
-        const matching = st.legal.filter((m) => m.from === selected && m.to === sq);
-        if (matching.length === 1) {
-          executeMove(matching[0]);
-          return;
-        }
-        if (matching.length > 1) {
-          askPromotion(matching, (chosen) => executeMove(chosen));
-          return;
-        }
-      }
+      if (selected >= 0 && tryMove(selected, sq)) return;
 
       if (p && sideOf(p) === state.turn) {
         selected = selected === sq ? -1 : sq;
@@ -759,6 +854,14 @@
         renderBoard();
       }
     });
+
+    el.querySelectorAll('[data-ctheme]').forEach((b) => b.addEventListener('click', () => {
+      Sound.click();
+      boardTheme = b.dataset.ctheme;
+      if (window.Store) Store.set('chessTheme', boardTheme);
+      boardEl.className = `ch-board theme-${boardTheme}`;
+      el.querySelectorAll('[data-ctheme]').forEach((x) => x.classList.toggle('active', x === b));
+    }));
 
     el.querySelector('#ch-flip').addEventListener('click', () => {
       Sound.click();
@@ -814,6 +917,10 @@
 
     app.setCleanup(() => {
       clearTimeout(aiTimer);
+      clearDrag();
+      document.removeEventListener('pointermove', onDocMove);
+      document.removeEventListener('pointerup', onDocUp);
+      document.removeEventListener('pointercancel', clearDrag);
       cleanupRoom();
     });
 
