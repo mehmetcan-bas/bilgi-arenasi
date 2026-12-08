@@ -842,6 +842,7 @@ input { font: inherit; }
   overflow: hidden;
   background: var(--surface);
 }
+.md-board.board-9 { width: min(100%, 440px); }
 .md-cell {
   position: relative;
   display: grid;
@@ -853,6 +854,11 @@ input { font: inherit; }
   user-select: none;
   transition: background .1s;
 }
+.md-cell.diag { background: #1B1E2A; }
+.md-cell.k-sep-t { border-top: 1px dashed rgba(199, 255, 77, .35); }
+.md-cell.k-sep-r { border-right: 1px dashed rgba(199, 255, 77, .35); }
+.md-cell.k-sep-b { border-bottom: 1px dashed rgba(199, 255, 77, .35); }
+.md-cell.k-sep-l { border-left: 1px dashed rgba(199, 255, 77, .35); }
 .md-cell.bt { border-top: 2px solid var(--on-surface-muted); }
 .md-cell.br { border-right: 2px solid var(--on-surface-muted); }
 .md-cell.bb { border-bottom: 2px solid var(--on-surface-muted); }
@@ -881,6 +887,8 @@ input { font: inherit; }
   line-height: 1;
   padding-top: 8px;
 }
+.md-board.no-clue .md-val { padding-top: 0; }
+.md-board.board-9 .md-val { font-size: clamp(.95rem, 4.2vw, 1.35rem); }
 .md-notes {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
@@ -893,6 +901,8 @@ input { font: inherit; }
   color: var(--on-surface-faint);
   text-align: center;
 }
+.md-board.no-clue .md-notes { padding-top: 0; }
+.md-board.board-9 .md-notes { width: 92%; font-size: 7.5px; line-height: 1; }
 .md-actions {
   display: grid;
   grid-template-columns: repeat(4, 1fr);
@@ -909,6 +919,7 @@ input { font: inherit; }
   width: min(100%, 400px);
   margin: 0 auto;
 }
+.md-pad.pad-9 { grid-template-columns: repeat(5, 1fr); width: min(100%, 440px); }
 .md-num {
   height: 48px;
   border-radius: var(--r-md);
@@ -920,10 +931,11 @@ input { font: inherit; }
   color: var(--on-surface);
   display: grid;
   place-items: center;
-  transition: background .1s, border-color .1s, transform .06s;
+  transition: background .1s, border-color .1s, transform .06s, opacity .15s;
 }
 .md-num:active { transform: translateY(1px); }
 @media (hover: hover) { .md-num:hover { background: var(--surface-hover); border-color: var(--on-surface-muted); } }
+.md-num.done { opacity: .42; }
 .md-erase { color: var(--on-surface-muted); }
 
 /* ---------- 2 Kişilik Oyunlar (Düello & Bil Fethet) ---------- */
