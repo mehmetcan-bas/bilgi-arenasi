@@ -1112,6 +1112,18 @@ input { font: inherit; }
   .consent-bar { left: auto; right: 20px; bottom: 20px; max-width: 460px; }
 }
 
+.answer-input { scroll-margin-top: 0; scroll-margin-bottom: 0; }
+.screen.kb-open { min-height: auto; padding-top: 8px; padding-bottom: 8px; }
+.screen.kb-open .topbar { margin-bottom: 8px; min-height: 36px; }
+.screen.kb-open .duel-bar { padding: 6px 10px; margin-bottom: 6px; }
+.screen.kb-open .pp-wrap { width: min(52vw, 196px); margin: 0 auto 6px; }
+.screen.kb-open .pp-time { font-size: 1.55rem; }
+.screen.kb-open .pp-score { margin-top: 4px; font-size: 12px; }
+.screen.kb-open .pp-q { padding: 10px 12px; }
+.screen.kb-open .pp-q .pp-text { font-size: 14px; line-height: 19px; }
+.screen.kb-open .answer-row { margin-top: 8px; }
+.screen.kb-open .feedback { margin-top: 6px; min-height: 1.2em; }
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

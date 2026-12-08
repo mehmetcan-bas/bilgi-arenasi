@@ -167,6 +167,19 @@
 
       const bests = await Promise.all(games.map((g) => ScoreService.best(g.id)));
 
+      const D = window.GameData || {};
+      const ppCount = D.ppBank ? Object.values(D.ppBank).reduce((s, a) => s + a.length, 0) : 0;
+      const qCount = Array.isArray(D.quiz) ? D.quiz.reduce((s, c) => s + c.questions.length, 0) : 0;
+      const mCount = D.millionaire && Array.isArray(D.millionaire.tiers) ? D.millionaire.tiers.reduce((s, t) => s + t.length, 0) : 0;
+      const totalItems = ppCount + qCount + mCount
+        + (D.truefalse ? D.truefalse.length : 0)
+        + (D.words ? D.words.length : 0)
+        + (D.flags ? D.flags.length : 0)
+        + (D.hangman ? D.hangman.length : 0)
+        + (D.wordle ? D.wordle.length : 0)
+        + (D.taboo ? D.taboo.length : 0)
+        + (D.timeline ? D.timeline.length : 0);
+
       const contentHtml = `
         <section class="page-head">
           <div>
@@ -175,7 +188,7 @@
           </div>
           <div class="page-stats">
             <div><b>${games.length}</b><span>Oyun</span></div>
-            <div><b>7.648</b><span>Soru ve kelime</span></div>
+            <div><b>${U.formatNumber(totalItems)}</b><span>Soru ve kelime</span></div>
           </div>
         </section>
 

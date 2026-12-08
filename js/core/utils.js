@@ -81,5 +81,40 @@
 
   U.isTouch = () => window.matchMedia('(hover: none)').matches;
 
+  U.resetScroll = () => {
+    window.scrollTo(0, 0);
+    if (document.documentElement) document.documentElement.scrollTop = 0;
+    if (document.body) document.body.scrollTop = 0;
+    requestAnimationFrame(() => window.scrollTo(0, 0));
+    setTimeout(() => window.scrollTo(0, 0), 60);
+  };
+
+  U.lockMobileViewport = (screenEl) => {
+    if (!screenEl) return () => {};
+    let baseH = window.innerHeight || 0;
+    const sync = () => {
+      if (window.innerHeight > baseH) baseH = window.innerHeight;
+      const vv = window.visualViewport;
+      const open = vv ? vv.height < baseH * 0.8 : false;
+      screenEl.classList.toggle('kb-open', open);
+      if (open || window.scrollY > 0) window.scrollTo(0, 0);
+    };
+    const vv = window.visualViewport;
+    if (vv) {
+      vv.addEventListener('resize', sync);
+      vv.addEventListener('scroll', sync);
+    }
+    window.addEventListener('scroll', sync, { passive: true });
+    sync();
+    return () => {
+      if (vv) {
+        vv.removeEventListener('resize', sync);
+        vv.removeEventListener('scroll', sync);
+      }
+      window.removeEventListener('scroll', sync);
+      screenEl.classList.remove('kb-open');
+    };
+  };
+
   window.U = U;
 })();

@@ -56,7 +56,8 @@
       $('#tbar').style.background = r < 15 ? 'var(--red)' : r < 35 ? 'var(--yellow)' : 'var(--green)';
     }, finish);
 
-    app.setCleanup(() => timer.stop());
+    const unbindVp = U.lockMobileViewport(el);
+    app.setCleanup(() => { timer.stop(); unbindVp(); });
     app.bindBack(el, 'Oyundan çıkmak istiyor musun?');
 
     const pointsFor = (n) => Math.max(60, 210 - n * 30);
@@ -70,7 +71,7 @@
         ? `<li class="taboo-item">${Icons.svg('ban', 15)}<span>${U.esc(c)}</span></li>`
         : `<li class="taboo-item locked">${Icons.svg('lock', 14)}<span>İpucu ${k + 1}</span></li>`).join('');
       $('#more').disabled = revealed >= item.clues.length;
-      if (!U.isTouch()) input.focus();
+      if (!U.isTouch()) input.focus({ preventScroll: true });
     }
 
     function nextCard() {
@@ -101,8 +102,7 @@
       nextCard();
     });
 
-    $('#form').addEventListener('submit', (e) => {
-      e.preventDefault();
+    function submitTaboo() {
       if (finished) return;
       const val = input.value.trim();
       if (!val) return;
@@ -121,6 +121,19 @@
         $('#fb').textContent = 'Olmadı, tekrar dene veya ipucu aç!';
         input.select();
       }
+      U.resetScroll();
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        submitTaboo();
+      }
+    });
+
+    $('#form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitTaboo();
     });
 
     function finish() {

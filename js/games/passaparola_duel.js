@@ -130,7 +130,7 @@
       input.disabled = !canAct;
       $('#pdpass').disabled = !canAct;
       $('#pdsub').disabled = !canAct;
-      if (canAct && !U.isTouch()) input.focus();
+      if (canAct && !U.isTouch()) input.focus({ preventScroll: true });
 
       $('#pdfb').textContent = S.msg || '';
       $('#pdfb').className = 'feedback ' + (S.fbCls || '');
@@ -208,23 +208,38 @@
       startTurnTimer();
     }
 
-    $('#pdform').addEventListener('submit', (e) => {
-      e.preventDefault();
+    function submitDuel() {
       if (!S || S.done) return;
       const val = input.value.trim();
       input.value = '';
       handleAction(isOnline ? ctx.seat : S.turn, val ? { type: 'answer', val } : { type: 'pass' });
+      U.resetScroll();
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        submitDuel();
+      }
+    });
+
+    $('#pdform').addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitDuel();
     });
 
     $('#pdpass').addEventListener('click', () => {
       if (!S || S.done) return;
       input.value = '';
       handleAction(isOnline ? ctx.seat : S.turn, { type: 'pass' });
+      U.resetScroll();
     });
 
+    const unbindVp = U.lockMobileViewport(el);
     app.setCleanup(() => {
       tmr && tmr.stop();
       clearTimeout(nextT);
+      unbindVp();
       if (ctx.room) ctx.room.close();
     });
     app.bindBack(el, 'Düellodan çıkmak istiyor musun?');

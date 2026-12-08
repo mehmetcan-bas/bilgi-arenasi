@@ -82,7 +82,8 @@
       if (r <= 10 && Math.ceil(r) !== Math.ceil(r + 0.1)) Sound.tick();
     }, () => end(false));
 
-    app.setCleanup(() => timer.stop());
+    const unbindVp = U.lockMobileViewport(el);
+    app.setCleanup(() => { timer.stop(); unbindVp(); });
     app.bindBack(el, 'Oyundan çıkmak istiyor musun? İlerlemen kaybolacak.');
 
     $('#pause').addEventListener('click', () => {
@@ -92,7 +93,7 @@
 
     function focusInput() {
       // Mobilde klavyenin sürekli açılıp kapanmaması için sadece masaüstünde otomatik odaklan
-      if (!U.isTouch()) input.focus();
+      if (!U.isTouch()) input.focus({ preventScroll: true });
     }
 
     function show() {
@@ -133,8 +134,7 @@
       fb.className = 'feedback ' + cls;
     }
 
-    $('#form').addEventListener('submit', (e) => {
-      e.preventDefault();
+    function submitAnswer() {
       if (finished) return;
       const val = input.value.trim();
       if (!val) return doPass();
@@ -151,6 +151,19 @@
       }
       counts();
       advance();
+      U.resetScroll();
+    }
+
+    input.addEventListener('keydown', (e) => {
+      if (e.key === 'Enter' || e.keyCode === 13) {
+        e.preventDefault();
+        submitAnswer();
+      }
+    });
+
+    $('#form').addEventListener('submit', (e) => {
+      e.preventDefault();
+      submitAnswer();
     });
 
     function doPass() {
@@ -159,6 +172,7 @@
       Sound.pass();
       feedback('Pas geçildi', '');
       advance();
+      U.resetScroll();
     }
     $('#pass').addEventListener('click', doPass);
 
