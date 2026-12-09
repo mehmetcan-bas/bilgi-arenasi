@@ -117,7 +117,41 @@ async function call(method, urlPath, body, token) {
     assert.strictEqual(bLead.body.leaderboard[0].played, 2);
     assert.strictEqual(bLead.body.leaderboard[0].winRate, 50);
 
-    console.log('✔ Tüm üyelik, profil, sıralama, masa oyunu ve 2 kişilik oda API testleri geçti.');
+    // 9. Çok oyunculu (8 kişiye kadar) oda & rastgele eşleşme + hazır başlatma API'si
+    const dgPriv = await call('POST', '/api/rooms', { gameId: 'drawguess', name: 'Kurucu', maxPlayers: 5, config: { rounds: 2 } });
+    assert.strictEqual(dgPriv.status, 201);
+    assert.strictEqual(dgPriv.body.maxPlayers, 5);
+    const dgJ2 = await call('POST', `/api/rooms/${dgPriv.body.code}/join`, { name: 'Ali' });
+    const dgJ3 = await call('POST', `/api/rooms/${dgPriv.body.code}/join`, { name: 'Ayşe' });
+    assert.strictEqual(dgJ2.status, 200);
+    assert.strictEqual(dgJ2.body.seat, 1);
+    assert.strictEqual(dgJ3.status, 200);
+    assert.strictEqual(dgJ3.body.seat, 2);
+    const dgStart = await call('POST', `/api/rooms/${dgPriv.body.code}/start`, { playerId: dgPriv.body.playerId });
+    assert.strictEqual(dgStart.status, 200);
+    assert.strictEqual(dgStart.body.started, true);
+    const dgLate = await call('POST', `/api/rooms/${dgPriv.body.code}/join`, { name: 'GeçKalan' });
+    assert.strictEqual(dgLate.status, 409);
+
+    const m1 = await call('POST', '/api/rooms/match', { gameId: 'drawguess', name: 'Rastgele1', maxPlayers: 8 });
+    assert.strictEqual(m1.status, 201);
+    assert.strictEqual(m1.body.created, true);
+    const openList = await call('GET', '/api/rooms/open?gameId=drawguess');
+    assert.strictEqual(openList.status, 200);
+    assert.ok(openList.body.rooms.some((r) => r.code === m1.body.code && r.count === 1));
+    const m2 = await call('POST', '/api/rooms/match', { gameId: 'drawguess', name: 'Rastgele2' });
+    assert.strictEqual(m2.status, 200);
+    assert.strictEqual(m2.body.code, m1.body.code);
+    assert.strictEqual(m2.body.created, false);
+    const rd1 = await call('POST', `/api/rooms/${m1.body.code}/ready`, { playerId: m1.body.playerId, ready: true });
+    assert.strictEqual(rd1.status, 200);
+    assert.strictEqual(rd1.body.started, false);
+    const rd2 = await call('POST', `/api/rooms/${m1.body.code}/ready`, { playerId: m2.body.playerId, ready: true });
+    assert.strictEqual(rd2.status, 200);
+    assert.strictEqual(rd2.body.allReady, true);
+    assert.strictEqual(rd2.body.started, true);
+
+    console.log('✔ Tüm üyelik, profil, sıralama, masa oyunu, çok oyunculu oda ve eşleşme API testleri geçti.');
   } finally {
     if (hadDb) fs.writeFileSync(dbFile, backup, 'utf8');
     else if (fs.existsSync(dbFile)) fs.unlinkSync(dbFile);

@@ -19,7 +19,7 @@ walk(path.join(root, 'js')).concat([path.join(root, 'sw.js')]).forEach((f) => {
 });
 
 // Veri dosyalarını yükle
-['passaparola', 'pp_1', 'pp_2', 'pp_3', 'pp_4', 'pp_5', 'pp_6', 'pp_7', 'quiz', 'truefalse', 'words', 'millionaire', 'flags', 'maps', 'hangman', 'wordle', 'taboo', 'timeline'].forEach((n) => {
+['passaparola', 'pp_1', 'pp_2', 'pp_3', 'pp_4', 'pp_5', 'pp_6', 'pp_7', 'quiz', 'truefalse', 'words', 'millionaire', 'flags', 'maps', 'hangman', 'wordle', 'taboo', 'timeline', 'draw'].forEach((n) => {
   vm.runInContext(fs.readFileSync(path.join(root, 'js/data', n + '.js'), 'utf8'), ctx);
 });
 const D = ctx.window.GameData;
@@ -131,10 +131,21 @@ checkUniqueUpper(D.hangman, 'Adam Asmaca', (x) => {
 checkUniqueUpper(D.wordle, 'Wordle', (x) => { if (Array.from(x.w).length !== 5 || !x.h) fail(`Wordle "${x.w}" 5 harfli değil`); });
 D.taboo.forEach((x) => { if (!x.w || !x.a.length || x.clues.length !== 5) fail(`Tabu "${x.w}" hatalı`); });
 D.timeline.forEach((x, i) => { if (!x.title || typeof x.year !== 'number') fail(`Tarih #${i + 1} hatalı`); });
+if (!Array.isArray(D.draw) || D.draw.length < 200) {
+  fail(`Çiz & Bil kelimeleri eksik (${D.draw ? D.draw.length : 0})`);
+} else {
+  const seenDraw = new Set();
+  D.draw.forEach((x, i) => {
+    if (!x.w || !x.c) fail(`Çiz & Bil #${i + 1}: eksik kelime/kategori`);
+    const norm = lower(String(x.w).trim());
+    if (seenDraw.has(norm)) fail(`Çiz & Bil "${x.w}": tekrar eden kelime`);
+    seenDraw.add(norm);
+  });
+}
 
 const milCount = Array.isArray(D.millionaire.tiers) ? D.millionaire.tiers.reduce((s, t) => s + t.length, 0) : 0;
 const count = ppBankCount + D.quiz.reduce((s, c) => s + c.questions.length, 0) + D.truefalse.length + D.words.length
   + milCount
-  + D.flags.length + D.hangman.length + D.wordle.length + D.taboo.length + D.timeline.length;
-console.log(errors ? `\n${errors} hata bulundu.` : `✔ Tüm kontroller geçti. Toplam ${count} soru/kelime (Passaparola: ${ppBankCount}, Milyoner: ${milCount}, Bayrak: ${D.flags.length}, Harita: ${mapKeys.length}, Adam Asmaca: ${D.hangman.length}).`);
+  + D.flags.length + D.hangman.length + D.wordle.length + D.taboo.length + D.timeline.length + (D.draw ? D.draw.length : 0);
+console.log(errors ? `\n${errors} hata bulundu.` : `✔ Tüm kontroller geçti. Toplam ${count} soru/kelime (Passaparola: ${ppBankCount}, Milyoner: ${milCount}, Bayrak: ${D.flags.length}, Harita: ${mapKeys.length}, Adam Asmaca: ${D.hangman.length}, Çiz & Bil: ${D.draw.length}).`);
 process.exit(errors ? 1 : 0);

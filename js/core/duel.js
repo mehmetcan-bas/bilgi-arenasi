@@ -22,19 +22,31 @@
     return data;
   }
 
-  function makeRoomClient({ code, playerId, seat, players, config }) {
+  function makeRoomClient({ code, playerId, seat, players, config, maxPlayers = 2, isPublic = false, started = false }) {
     const es = new EventSource(`/api/rooms/${encodeURIComponent(code)}/events?playerId=${encodeURIComponent(playerId)}`);
-    const listeners = { sync: [], join: [], state: [], action: [], error: [] };
+    const listeners = { sync: [], join: [], ready: [], start: [], state: [], action: [], error: [] };
     let closed = false, lastSync = null;
+
+    const syncPlayers = (payload) => {
+      if (payload && Array.isArray(payload.players)) {
+        room.players = payload.players.slice();
+        room.names = payload.players.map((p) => p.name);
+      }
+      if (payload && typeof payload.started === 'boolean') room.started = payload.started;
+      if (payload && payload.maxPlayers) room.maxPlayers = payload.maxPlayers;
+      if (payload && typeof payload.isPublic === 'boolean') room.isPublic = payload.isPublic;
+      if (payload && payload.config) room.config = payload.config;
+    };
 
     const emit = (ev, payload) => {
       if (ev === 'sync') lastSync = payload;
+      if (ev === 'sync' || ev === 'join' || ev === 'ready' || ev === 'start') syncPlayers(payload);
       (listeners[ev] || []).slice().forEach((fn) => {
         try { fn(payload); } catch (e) { console.error(e); }
       });
     };
 
-    ['sync', 'join', 'state', 'action'].forEach((ev) => {
+    ['sync', 'join', 'ready', 'start', 'state', 'action'].forEach((ev) => {
       es.addEventListener(ev, (e) => {
         try { emit(ev, JSON.parse(e.data)); } catch (err) { /* yoksay */ }
       });
@@ -48,6 +60,9 @@
       players: players.slice(),
       names: players.map((p) => p.name),
       config: config || {},
+      maxPlayers,
+      isPublic,
+      started,
       on(ev, fn) {
         if (!listeners[ev]) listeners[ev] = [];
         listeners[ev].push(fn);
@@ -63,6 +78,14 @@
       setState(state) {
         if (closed) return Promise.resolve();
         return roomReq(`/api/rooms/${encodeURIComponent(code)}/state`, { playerId, state }).catch(() => {});
+      },
+      ready(val) {
+        if (closed) return Promise.resolve();
+        return roomReq(`/api/rooms/${encodeURIComponent(code)}/ready`, { playerId, ready: val });
+      },
+      start() {
+        if (closed) return Promise.resolve();
+        return roomReq(`/api/rooms/${encodeURIComponent(code)}/start`, { playerId });
       },
       close() {
         if (closed) return;
@@ -80,14 +103,22 @@
     has(parentId) { return !!modes[parentId]; },
     start(app, parentId) { return modes[parentId] && modes[parentId](app); },
 
-    async createRoom(gameId, name, config = {}) {
-      const data = await roomReq('/api/rooms', { gameId, name, config });
+    async createRoom(gameId, name, config = {}, opts = {}) {
+      const data = await roomReq('/api/rooms', {
+        gameId,
+        name,
+        config,
+        maxPlayers: opts.maxPlayers || 2,
+        isPublic: !!opts.isPublic,
+      });
       return makeRoomClient({
         code: data.code,
         playerId: data.playerId,
         seat: 0,
         players: data.players,
-        config,
+        config: data.config || config,
+        maxPlayers: data.maxPlayers || opts.maxPlayers || 2,
+        isPublic: !!data.isPublic,
       });
     },
 
@@ -96,9 +127,29 @@
       return makeRoomClient({
         code: data.code,
         playerId: data.playerId,
-        seat: 1,
+        seat: data.seat,
         players: data.players,
         config: data.config || {},
+        maxPlayers: data.maxPlayers || 2,
+        isPublic: !!data.isPublic,
+      });
+    },
+
+    async listOpenRooms(gameId) {
+      const data = await roomReq(`/api/rooms/open?gameId=${encodeURIComponent(gameId)}`);
+      return data.rooms || [];
+    },
+
+    async matchRoom(gameId, name, maxPlayers = 8, config = {}) {
+      const data = await roomReq('/api/rooms/match', { gameId, name, maxPlayers, config });
+      return makeRoomClient({
+        code: data.code,
+        playerId: data.playerId,
+        seat: data.seat,
+        players: data.players,
+        config: data.config || config,
+        maxPlayers: data.maxPlayers || maxPlayers,
+        isPublic: true,
       });
     },
 

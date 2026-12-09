@@ -101,7 +101,7 @@ function makeRoomCode() {
 }
 
 function pubPlayers(room) {
-  return room.players.map((pl) => ({ name: pl.name, seat: pl.seat }));
+  return room.players.map((pl) => ({ name: pl.name, seat: pl.seat, ready: !!pl.ready }));
 }
 
 function sendSse(client, eventName, data) {
@@ -334,20 +334,117 @@ async function handleApi(req, res, urlObj) {
     const code = makeRoomCode();
     const playerId = 'p_' + crypto.randomBytes(6).toString('hex');
     const name = String(body.name || 'Oyuncu 1').trim().slice(0, 20) || 'Oyuncu 1';
+    const maxPlayers = Math.min(8, Math.max(2, parseInt(body.maxPlayers, 10) || 2));
+    const isPublic = !!body.isPublic;
+    const config = body.config && typeof body.config === 'object' ? body.config : {};
     const room = {
       code,
       gameId: String(body.gameId || '').slice(0, 40),
-      config: body.config && typeof body.config === 'object' ? body.config : {},
-      players: [{ id: playerId, name, seat: 0 }],
+      config,
+      maxPlayers,
+      isPublic,
+      started: false,
+      players: [{ id: playerId, name, seat: 0, ready: false }],
       state: null,
       clients: new Set(),
       updatedAt: Date.now(),
     };
     rooms.set(code, room);
-    return json(res, 201, { code, playerId, seat: 0, players: pubPlayers(room) });
+    return json(res, 201, {
+      code,
+      playerId,
+      seat: 0,
+      players: pubPlayers(room),
+      maxPlayers,
+      isPublic,
+      config,
+    });
   }
 
-  const rm = p.match(/^\/api\/rooms\/([A-Z0-9]{4,8})\/(join|events|state|action)$/i);
+  if (p === '/api/rooms/open' && req.method === 'GET') {
+    const gameId = String(urlObj.searchParams.get('gameId') || '').trim();
+    const list = [];
+    for (const room of rooms.values()) {
+      if (!room.isPublic || room.started) continue;
+      if (gameId && room.gameId !== gameId) continue;
+      if (room.players.length >= room.maxPlayers) continue;
+      list.push({
+        code: room.code,
+        gameId: room.gameId,
+        host: room.players[0] ? room.players[0].name : 'Kurucu',
+        count: room.players.length,
+        maxPlayers: room.maxPlayers,
+        config: room.config,
+      });
+    }
+    return json(res, 200, { rooms: list });
+  }
+
+  if (p === '/api/rooms/match' && req.method === 'POST') {
+    const body = await readBody(req);
+    const gameId = String(body.gameId || '').slice(0, 40);
+    if (!gameId) return json(res, 400, { error: 'gameId gerekli.' });
+    const name = String(body.name || 'Oyuncu').trim().slice(0, 20) || 'Oyuncu';
+
+    let target = null;
+    for (const room of rooms.values()) {
+      if (room.isPublic && !room.started && room.gameId === gameId && room.players.length < room.maxPlayers) {
+        target = room;
+        break;
+      }
+    }
+
+    if (target) {
+      const playerId = 'p_' + crypto.randomBytes(6).toString('hex');
+      const seat = target.players.length;
+      target.players.push({ id: playerId, name, seat, ready: false });
+      target.updatedAt = Date.now();
+      const players = pubPlayers(target);
+      broadcastRoom(target, 'join', { players, maxPlayers: target.maxPlayers });
+      return json(res, 200, {
+        code: target.code,
+        gameId: target.gameId,
+        config: target.config,
+        playerId,
+        seat,
+        players,
+        maxPlayers: target.maxPlayers,
+        isPublic: true,
+        created: false,
+      });
+    }
+
+    const code = makeRoomCode();
+    const playerId = 'p_' + crypto.randomBytes(6).toString('hex');
+    const maxPlayers = Math.min(8, Math.max(2, parseInt(body.maxPlayers, 10) || 8));
+    const config = body.config && typeof body.config === 'object' ? body.config : {};
+    const room = {
+      code,
+      gameId,
+      config,
+      maxPlayers,
+      isPublic: true,
+      started: false,
+      players: [{ id: playerId, name, seat: 0, ready: false }],
+      state: null,
+      clients: new Set(),
+      updatedAt: Date.now(),
+    };
+    rooms.set(code, room);
+    return json(res, 201, {
+      code,
+      gameId,
+      config,
+      playerId,
+      seat: 0,
+      players: pubPlayers(room),
+      maxPlayers,
+      isPublic: true,
+      created: true,
+    });
+  }
+
+  const rm = p.match(/^\/api\/rooms\/([A-Z0-9]{4,8})\/(join|events|state|action|ready|start)$/i);
   if (rm) {
     const room = rooms.get(rm[1].toUpperCase());
     const sub = rm[2].toLowerCase();
@@ -355,14 +452,52 @@ async function handleApi(req, res, urlObj) {
 
     if (sub === 'join' && req.method === 'POST') {
       const body = await readBody(req);
-      if (room.players.length >= 2) return json(res, 409, { error: 'Bu oda dolu.' });
+      if (room.started) return json(res, 409, { error: 'Oyun zaten başladı.' });
+      if (room.players.length >= room.maxPlayers) return json(res, 409, { error: 'Bu oda dolu.' });
       const playerId = 'p_' + crypto.randomBytes(6).toString('hex');
-      const name = String(body.name || 'Oyuncu 2').trim().slice(0, 20) || 'Oyuncu 2';
-      room.players.push({ id: playerId, name, seat: 1 });
+      const seat = room.players.length;
+      const name = String(body.name || `Oyuncu ${seat + 1}`).trim().slice(0, 20) || `Oyuncu ${seat + 1}`;
+      room.players.push({ id: playerId, name, seat, ready: false });
       room.updatedAt = Date.now();
       const players = pubPlayers(room);
-      broadcastRoom(room, 'join', { players });
-      return json(res, 200, { code: room.code, gameId: room.gameId, config: room.config, playerId, seat: 1, players });
+      broadcastRoom(room, 'join', { players, maxPlayers: room.maxPlayers });
+      return json(res, 200, {
+        code: room.code,
+        gameId: room.gameId,
+        config: room.config,
+        playerId,
+        seat,
+        players,
+        maxPlayers: room.maxPlayers,
+        isPublic: room.isPublic,
+      });
+    }
+
+    if (sub === 'ready' && req.method === 'POST') {
+      const body = await readBody(req);
+      const pl = room.players.find((x) => x.id === body.playerId);
+      if (!pl) return json(res, 403, { error: 'Yetkisiz oyuncu.' });
+      pl.ready = typeof body.ready === 'boolean' ? body.ready : !pl.ready;
+      room.updatedAt = Date.now();
+      const players = pubPlayers(room);
+      const allReady = room.players.length >= 2 && room.players.every((x) => x.ready);
+      const shouldAutoStart = room.isPublic && allReady && !room.started;
+      if (shouldAutoStart) room.started = true;
+      broadcastRoom(room, 'ready', { players, allReady, started: room.started });
+      if (shouldAutoStart) broadcastRoom(room, 'start', { players, config: room.config });
+      return json(res, 200, { ok: true, players, allReady, started: room.started });
+    }
+
+    if (sub === 'start' && req.method === 'POST') {
+      const body = await readBody(req);
+      const pl = room.players.find((x) => x.id === body.playerId);
+      if (!pl || pl.seat !== 0) return json(res, 403, { error: 'Oyunu sadece oda kurucusu başlatabilir.' });
+      if (room.players.length < 2) return json(res, 400, { error: 'Başlamak için en az 2 oyuncu gerekir.' });
+      room.started = true;
+      room.updatedAt = Date.now();
+      const players = pubPlayers(room);
+      broadcastRoom(room, 'start', { players, config: room.config });
+      return json(res, 200, { ok: true, players, started: true });
     }
 
     if (sub === 'events' && req.method === 'GET') {
@@ -375,7 +510,16 @@ async function handleApi(req, res, urlObj) {
       });
       room.clients.add(res);
       room.updatedAt = Date.now();
-      try { sendSse(res, 'sync', { players: pubPlayers(room), state: room.state }); } catch (e) {}
+      try {
+        sendSse(res, 'sync', {
+          players: pubPlayers(room),
+          state: room.state,
+          maxPlayers: room.maxPlayers,
+          isPublic: room.isPublic,
+          started: room.started,
+          config: room.config,
+        });
+      } catch (e) {}
       const ping = setInterval(() => {
         try { res.write(': ping\n\n'); } catch (e) { clearInterval(ping); room.clients.delete(res); }
       }, 20000);

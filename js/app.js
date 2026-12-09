@@ -17,6 +17,7 @@
     math: 'speed',
     mathdoku: 'speed',
     conquer: 'duel',
+    drawguess: 'duel',
     chess: 'board',
     backgammon: 'board',
   };
@@ -25,14 +26,14 @@
     word: 'Kelime',
     trivia: 'Bilgi & Kültür',
     speed: 'Hız & Sayısal',
-    duel: '2 Kişilik',
+    duel: 'Çok Oyunculu',
     board: 'Masa Oyunları',
   };
 
   const CAT_CHIPS = [
     ['all', 'Tümü'],
     ['board', 'Masa Oyunları'],
-    ['duel', '2 Kişilik'],
+    ['duel', 'Çok Oyunculu'],
     ['word', 'Kelime'],
     ['trivia', 'Bilgi & Kültür'],
     ['speed', 'Hız & Sayısal'],
@@ -182,7 +183,8 @@
         + (D.hangman ? D.hangman.length : 0)
         + (D.wordle ? D.wordle.length : 0)
         + (D.taboo ? D.taboo.length : 0)
-        + (D.timeline ? D.timeline.length : 0);
+        + (D.timeline ? D.timeline.length : 0)
+        + (D.draw ? D.draw.length : 0);
 
       const contentHtml = `
         <section class="page-head">
@@ -207,8 +209,9 @@
         <div class="game-grid">
           ${games.map((g, i) => {
             const isBoard = g.id === 'chess' || g.id === 'backgammon';
-            const hasDuel = g.id === 'conquer' || isBoard || (window.Duel && Duel.has(g.id));
-            const subTag = isBoard ? ' · AI & Online' : (window.Duel && Duel.has(g.id) ? ' · 1–2 Kişi' : '');
+            const isDraw = g.id === 'drawguess';
+            const hasDuel = g.id === 'conquer' || isDraw || isBoard || (window.Duel && Duel.has(g.id));
+            const subTag = isDraw ? ' · 2–8 Kişi' : isBoard ? ' · AI & Online' : (window.Duel && Duel.has(g.id) ? ' · 1–2 Kişi' : '');
             return `
             <button class="game-card" data-game="${g.id}" data-cat="${GAME_CATS[g.id] || 'trivia'}" data-duel="${hasDuel ? '1' : '0'}" data-title="${U.esc(U.fold(g.name + ' ' + g.desc))}" style="--gc:${g.colors[0]}">
               <span class="gc-icon">${Icons.game(g.id, 20)}</span>
