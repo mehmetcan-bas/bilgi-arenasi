@@ -13,7 +13,7 @@ const crypto = require('crypto');
 
 const PORT = process.env.PORT || 8080;
 const ROOT = __dirname;
-const DB_DIR = path.join(ROOT, 'data');
+const DB_DIR = process.env.DATA_DIR ? path.resolve(process.env.DATA_DIR) : path.join(ROOT, 'data');
 const DB_FILE = path.join(DB_DIR, 'db.json');
 
 const TYPES = {
@@ -49,12 +49,68 @@ function verifyPassword(password, stored) {
   return hash.length === origBuf.length && crypto.timingSafeEqual(hash, origBuf);
 }
 
+const RANKS = [
+  { id: 'bronze', name: 'Bronz', min: 0, color: '#CD7F32' },
+  { id: 'silver', name: 'Gümüş', min: 300, color: '#94A3B8' },
+  { id: 'gold', name: 'Altın', min: 800, color: '#F5B544' },
+  { id: 'platinum', name: 'Platin', min: 1500, color: '#38BDF8' },
+  { id: 'diamond', name: 'Elmas', min: 2500, color: '#A78BFA' },
+  { id: 'legend', name: 'Efsane', min: 4000, color: '#C7FF4D' },
+];
+const VALID_FRAMES = new Set(['none', 'lime', 'gold', 'cyan', 'violet', 'fire']);
+const VALID_ACCENTS = new Set(['lime', 'cyan', 'amber', 'rose', 'violet']);
+
+function computeRank(u) {
+  const s = u.stats || {};
+  const bs = u.boardStats || {};
+  const chessWins = (bs.chess && bs.chess.wins) || 0;
+  const bgWins = (bs.backgammon && bs.backgammon.wins) || 0;
+  const rankPoints = Math.max(0, Math.round((u.xp || 0) + (s.wins || 0) * 15 + (chessWins + bgWins) * 40));
+  let cur = RANKS[0], next = RANKS[1];
+  for (let i = 0; i < RANKS.length; i++) {
+    if (rankPoints >= RANKS[i].min) {
+      cur = RANKS[i];
+      next = RANKS[i + 1] || null;
+    }
+  }
+  const pct = next
+    ? Math.min(100, Math.round(((rankPoints - cur.min) / (next.min - cur.min)) * 100))
+    : 100;
+  return {
+    rankPoints,
+    rank: { id: cur.id, name: cur.name, color: cur.color, min: cur.min, nextMin: next ? next.min : null, nextName: next ? next.name : null, pct },
+  };
+}
+
+function clientPlatform(req) {
+  const raw = String(req.headers['x-client-platform'] || '').trim().toLowerCase();
+  return raw === 'android' ? 'android' : 'web';
+}
+
+function notePlatform(user, req) {
+  const plat = clientPlatform(req);
+  user.platform = plat;
+  if (!Array.isArray(user.platforms)) user.platforms = [plat];
+  else if (!user.platforms.includes(plat)) user.platforms.push(plat);
+}
+
 function publicUser(u) {
+  const { rankPoints, rank } = computeRank(u);
+  const plat = u.platform || 'web';
+  const plats = Array.isArray(u.platforms) && u.platforms.length ? u.platforms : [plat];
   return {
     id: u.id,
     username: u.username,
     avatar: u.avatar || '🧠',
+    frame: u.frame || 'none',
+    title: u.title || 'Yeni Çaylak',
+    bio: u.bio || '',
+    accent: u.accent || 'lime',
+    platform: plat,
+    platforms: plats,
     xp: u.xp || 0,
+    rankPoints,
+    rank,
     stats: u.stats || { played: 0, wins: 0, totalScore: 0, winStreak: 0, bestWinStreak: 0, gamesPlayed: [] },
     boardStats: u.boardStats || {},
     achievements: u.achievements || {},
@@ -83,8 +139,14 @@ function readBody(req) {
   });
 }
 
+const CORS_HEADERS = {
+  'Access-Control-Allow-Origin': '*',
+  'Access-Control-Allow-Methods': 'GET, POST, PATCH, OPTIONS',
+  'Access-Control-Allow-Headers': 'Content-Type, Authorization, X-Client-Platform',
+};
+
 function json(res, status, obj) {
-  res.writeHead(status, { 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' });
+  res.writeHead(status, Object.assign({ 'Content-Type': 'application/json; charset=utf-8', 'Cache-Control': 'no-store' }, CORS_HEADERS));
   res.end(JSON.stringify(obj));
 }
 
@@ -126,6 +188,10 @@ const roomSweep = setInterval(() => {
 if (roomSweep.unref) roomSweep.unref();
 
 async function handleApi(req, res, urlObj) {
+  if (req.method === 'OPTIONS') {
+    res.writeHead(204, CORS_HEADERS);
+    return res.end();
+  }
   const p = urlObj.pathname;
 
   if (p === '/api/health' && req.method === 'GET') {
@@ -147,12 +213,19 @@ async function handleApi(req, res, urlObj) {
     }
     const id = 'u_' + crypto.randomBytes(8).toString('hex');
     const now = new Date().toISOString();
+    const plat = clientPlatform(req);
     const user = {
       id,
       username,
       usernameLower: key,
       passwordHash: hashPassword(password),
       avatar,
+      frame: 'none',
+      title: 'Yeni Çaylak',
+      bio: '',
+      accent: 'lime',
+      platform: plat,
+      platforms: [plat],
       xp: 50,
       stats: { played: 0, wins: 0, totalScore: 0, winStreak: 0, bestWinStreak: 0, gamesPlayed: [] },
       achievements: { member_club: now },
@@ -175,6 +248,7 @@ async function handleApi(req, res, urlObj) {
     }
     const token = crypto.randomBytes(24).toString('hex');
     db.sessions[token] = user.id;
+    notePlatform(user, req);
     saveDB();
     return json(res, 200, { token, user: publicUser(user) });
   }
@@ -189,6 +263,8 @@ async function handleApi(req, res, urlObj) {
   if (p === '/api/auth/me' && req.method === 'GET') {
     const user = getAuthUser(req);
     if (!user) return json(res, 401, { error: 'Oturum bulunamadı.' });
+    notePlatform(user, req);
+    saveDB();
     return json(res, 200, { user: publicUser(user) });
   }
 
@@ -197,6 +273,21 @@ async function handleApi(req, res, urlObj) {
     if (!user) return json(res, 401, { error: 'Giriş yapmalısınız.' });
     const body = await readBody(req);
     if (body.avatar) user.avatar = String(body.avatar).slice(0, 4);
+    if (body.frame !== undefined) {
+      const fr = String(body.frame || 'none').trim();
+      user.frame = VALID_FRAMES.has(fr) ? fr : 'none';
+    }
+    if (body.title !== undefined) {
+      user.title = String(body.title || '').trim().slice(0, 28) || 'Yeni Çaylak';
+    }
+    if (body.bio !== undefined) {
+      user.bio = String(body.bio || '').replace(/[\r\n]+/g, ' ').trim().slice(0, 120);
+    }
+    if (body.accent !== undefined) {
+      const ac = String(body.accent || 'lime').trim();
+      user.accent = VALID_ACCENTS.has(ac) ? ac : 'lime';
+    }
+    notePlatform(user, req);
     saveDB();
     return json(res, 200, { user: publicUser(user) });
   }
@@ -210,8 +301,34 @@ async function handleApi(req, res, urlObj) {
     if (body.achievements && typeof body.achievements === 'object') {
       user.achievements = Object.assign({}, user.achievements, body.achievements);
     }
+    notePlatform(user, req);
     saveDB();
     return json(res, 200, { user: publicUser(user) });
+  }
+
+  if (p === '/api/leaderboard/global' && req.method === 'GET') {
+    const limit = Math.min(50, Math.max(1, parseInt(urlObj.searchParams.get('limit') || '30', 10)));
+    const list = Object.values(db.users)
+      .map((u) => {
+        const pu = publicUser(u);
+        return {
+          userId: pu.id,
+          name: pu.username,
+          avatar: pu.avatar,
+          frame: pu.frame,
+          title: pu.title,
+          accent: pu.accent,
+          platform: pu.platform,
+          platforms: pu.platforms,
+          xp: pu.xp,
+          rankPoints: pu.rankPoints,
+          rank: pu.rank,
+          played: (pu.stats && pu.stats.played) || 0,
+          wins: (pu.stats && pu.stats.wins) || 0,
+        };
+      })
+      .sort((a, b) => (b.rankPoints - a.rankPoints) || (b.xp - a.xp));
+    return json(res, 200, { leaderboard: list.slice(0, limit) });
   }
 
   if (p === '/api/board/result' && req.method === 'POST') {
@@ -249,6 +366,7 @@ async function handleApi(req, res, urlObj) {
     }
     cur.lastMatchAt = new Date().toISOString();
     user.boardStats[gameId] = cur;
+    notePlatform(user, req);
     saveDB();
     return json(res, 200, { boardStats: user.boardStats, user: publicUser(user) });
   }
@@ -503,11 +621,11 @@ async function handleApi(req, res, urlObj) {
     if (sub === 'events' && req.method === 'GET') {
       const pid = urlObj.searchParams.get('playerId') || '';
       if (!room.players.some((pl) => pl.id === pid)) return json(res, 403, { error: 'Odaya erişim yetkisi yok.' });
-      res.writeHead(200, {
+      res.writeHead(200, Object.assign({
         'Content-Type': 'text/event-stream; charset=utf-8',
         'Cache-Control': 'no-cache',
         'Connection': 'keep-alive',
-      });
+      }, CORS_HEADERS));
       room.clients.add(res);
       room.updatedAt = Date.now();
       try {
@@ -578,7 +696,7 @@ const server = http.createServer(async (req, res) => {
 });
 
 if (require.main === module) {
-  server.listen(PORT, () => console.log(`Bilgi Arenası çalışıyor: http://localhost:${PORT}`));
+  server.listen(PORT, '0.0.0.0', () => console.log(`Bilgi Arenası çalışıyor: http://0.0.0.0:${PORT}`));
 }
 
 module.exports = { server, handleApi };

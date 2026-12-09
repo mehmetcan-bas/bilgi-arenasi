@@ -27,17 +27,20 @@
   };
 
   async function api(path, opts = {}) {
-    if (!location.protocol.startsWith('http')) {
-      throw new Error('Üyelik ve sıralama için uygulamayı sunucu (node server.js) üzerinden açmalısınız.');
+    const hasServer = window.AppConfig ? AppConfig.isApiAvailable() : location.protocol.startsWith('http');
+    if (!hasServer) {
+      throw new Error('Üyelik ve online oyun için Ayarlar ekranından sunucu adresini bağlayın veya node server.js üzerinden açın.');
     }
-    const headers = Object.assign({ 'Content-Type': 'application/json' }, opts.headers || {});
+    const plat = window.AppConfig ? AppConfig.platform() : 'web';
+    const headers = Object.assign({ 'Content-Type': 'application/json', 'X-Client-Platform': plat }, opts.headers || {});
     const token = Store.get('token', null);
     if (token) headers.Authorization = 'Bearer ' + token;
-    const res = await fetch(path, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
+    const url = window.AppConfig ? AppConfig.apiUrl(path) : path;
+    const res = await fetch(url, { method: opts.method || 'GET', headers, body: opts.body ? JSON.stringify(opts.body) : undefined });
     const data = await res.json().catch(() => ({}));
     if (!res.ok) {
       if (res.status === 404 && !data.error) {
-        throw new Error('Üyelik ve sıralama yalnızca Node.js sunucu sürümünde aktiftir.');
+        throw new Error('Bu özellik için Ayarlar üzerinden canlı sunucu adresi bağlanmalıdır.');
       }
       throw new Error(data.error || 'Sunucu hatası');
     }
@@ -49,7 +52,8 @@
   const AuthService = {
     async init() {
       const token = Store.get('token', null);
-      if (!token || !location.protocol.startsWith('http')) {
+      const hasServer = window.AppConfig ? AppConfig.isApiAvailable() : location.protocol.startsWith('http');
+      if (!token || !hasServer) {
         currentUser = null;
         return null;
       }
@@ -89,8 +93,12 @@
     },
 
     async updateAvatar(avatar) {
+      return this.updateProfile({ avatar });
+    },
+
+    async updateProfile(patch) {
       if (!currentUser) return null;
-      const { user } = await api('/api/profile', { method: 'PATCH', body: { avatar } });
+      const { user } = await api('/api/profile', { method: 'PATCH', body: patch });
       currentUser = user;
       return user;
     },
@@ -105,9 +113,70 @@
     },
   };
 
+  const RANKS = [
+    { id: 'bronze', name: 'Bronz', min: 0, color: '#CD7F32' },
+    { id: 'silver', name: 'Gümüş', min: 300, color: '#94A3B8' },
+    { id: 'gold', name: 'Altın', min: 800, color: '#F5B544' },
+    { id: 'platinum', name: 'Platin', min: 1500, color: '#38BDF8' },
+    { id: 'diamond', name: 'Elmas', min: 2500, color: '#A78BFA' },
+    { id: 'legend', name: 'Efsane', min: 4000, color: '#C7FF4D' },
+  ];
+
+  const FRAMES = [
+    { id: 'none', name: 'Sade' },
+    { id: 'lime', name: 'Neon Lime' },
+    { id: 'gold', name: 'Altın Taç' },
+    { id: 'cyan', name: 'Buz Mavi' },
+    { id: 'violet', name: 'Ametist' },
+    { id: 'fire', name: 'Alev' },
+  ];
+
+  const TITLES = [
+    'Yeni Çaylak',
+    'Kelime Avcısı',
+    'Bilgi Küpü',
+    'Hız Şampiyonu',
+    'Satranç Ustası',
+    'Tavla Kralı',
+    'Çizim Dehası',
+    'Arena Efsanesi',
+  ];
+
+  const ACCENTS = [
+    { id: 'lime', name: 'Lime', hex: '#C7FF4D' },
+    { id: 'cyan', name: 'Mavi', hex: '#38BDF8' },
+    { id: 'amber', name: 'Altın', hex: '#F5B544' },
+    { id: 'rose', name: 'Pembe', hex: '#EC4899' },
+    { id: 'violet', name: 'Mor', hex: '#A78BFA' },
+  ];
+
   const Profile = {
+    RANKS,
+    FRAMES,
+    TITLES,
+    ACCENTS,
     getName() { return currentUser ? currentUser.username : 'Misafir'; },
     getAvatar() { return currentUser ? (currentUser.avatar || '🧠') : '👤'; },
+    getFrame() { return currentUser ? (currentUser.frame || 'none') : 'none'; },
+    getTitle() { return currentUser ? (currentUser.title || 'Yeni Çaylak') : 'Misafir'; },
+    getBio() { return currentUser ? (currentUser.bio || '') : ''; },
+    getAccent() { return currentUser ? (currentUser.accent || 'lime') : 'lime'; },
+    getRankPoints(progOrUser) {
+      const u = progOrUser || currentUser;
+      if (!u) return 0;
+      if (typeof u.rankPoints === 'number') return u.rankPoints;
+      const s = u.stats || {};
+      const bs = u.boardStats || {};
+      return Math.max(0, Math.round((u.xp || 0) + (s.wins || 0) * 15 + (((bs.chess && bs.chess.wins) || 0) + ((bs.backgammon && bs.backgammon.wins) || 0)) * 40));
+    },
+    getRankInfo(rp = 0) {
+      let cur = RANKS[0], next = RANKS[1];
+      for (let i = 0; i < RANKS.length; i++) {
+        if (rp >= RANKS[i].min) { cur = RANKS[i]; next = RANKS[i + 1] || null; }
+      }
+      const pct = next ? Math.min(100, Math.round(((rp - cur.min) / (next.min - cur.min)) * 100)) : 100;
+      return { id: cur.id, name: cur.name, color: cur.color, min: cur.min, nextMin: next ? next.min : null, nextName: next ? next.name : null, pct, rp };
+    },
     getLevelInfo(xp = 0) {
       // Her seviye artan XP ister: 100, 200, 300...
       let level = 1, rem = Math.max(0, Math.floor(xp)), need = 100;
@@ -137,6 +206,15 @@
       try {
         const { scores } = await api(`/api/scores?gameId=${encodeURIComponent(gameId)}&limit=${n}`);
         return scores || [];
+      } catch (e) {
+        return [];
+      }
+    },
+
+    async globalLeaderboard(n = 30) {
+      try {
+        const { leaderboard } = await api(`/api/leaderboard/global?limit=${n}`);
+        return leaderboard || [];
       } catch (e) {
         return [];
       }

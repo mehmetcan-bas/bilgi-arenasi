@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">Bilgi Arenası</string>
+    <string name="title_activity_main">Bilgi Arenası</string>
+    <string name="package_name">com.bilgiarenasi.app</string>
+    <string name="custom_url_scheme">com.bilgiarenasi.app</string>
+</resources>

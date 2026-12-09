@@ -1,0 +1,10 @@
+services:
+  - type: web
+    name: bilgi-arenasi
+    runtime: node
+    plan: free
+    buildCommand: npm install
+    startCommand: node server.js
+    envVars:
+      - key: DATA_DIR
+        value: /tmp/bilgi-arenasi-data

@@ -1,0 +1,11 @@
+{
+  "appId": "com.bilgiarenasi.app",
+  "appName": "Bilgi Arenası",
+  "webDir": "www",
+  "server": {
+    "androidScheme": "https"
+  },
+  "android": {
+    "allowMixedContent": true
+  }
+}

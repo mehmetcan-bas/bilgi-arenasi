@@ -63,8 +63,10 @@
           .then((reg) => reg.update().catch(() => {}))
           .catch(() => {});
       }
-      if (location.hostname === 'localhost' || location.hostname === '127.0.0.1') {
-        fetch('/api/health', { cache: 'no-store' })
+      const plat = window.AppConfig ? AppConfig.platform() : 'web';
+      if (plat === 'web' && (location.hostname === 'localhost' || location.hostname === '127.0.0.1' || (window.AppConfig && AppConfig.getApiBase()))) {
+        const hUrl = window.AppConfig ? AppConfig.apiUrl('/api/health') : '/api/health';
+        fetch(hUrl, { cache: 'no-store' })
           .then((r) => { if (!r.ok) throw new Error(); })
           .catch(() => this.toast('Sunucu bağlantısı yok (çevrimdışı mod)', 3000));
       }
@@ -298,6 +300,14 @@
       if (loggedIn) {
         const pickAvatar = Profile.getAvatar();
         const meUser = AuthService.user() || {};
+        const pickFrame = Profile.getFrame();
+        const pickTitle = Profile.getTitle();
+        const pickBio = Profile.getBio();
+        const pickAccent = Profile.getAccent();
+        const rp = Profile.getRankPoints(meUser);
+        const rankInfo = Profile.getRankInfo(rp);
+        const plats = Array.isArray(meUser.platforms) ? meUser.platforms : [meUser.platform || 'web'];
+        const hasCross = plats.includes('web') && plats.includes('android');
         const bs = meUser.boardStats || {};
         const boardCard = (gid, title) => {
           const st = bs[gid] || { played: 0, wins: 0, draws: 0, losses: 0 };
@@ -318,12 +328,21 @@
             </div>`;
         };
         const el = this.renderShell('profile', `
-          <div class="profile-hero">
-            <div class="ph-avatar">${pickAvatar}</div>
+          <div class="profile-hero accent-${U.esc(pickAccent)}">
+            <div class="ph-avatar frame-${U.esc(pickFrame)}">${pickAvatar}</div>
             <div class="ph-meta">
-              <h2>${U.esc(Profile.getName())}</h2>
+              <div class="ph-top-row">
+                <h2>${U.esc(Profile.getName())}</h2>
+                <span class="rank-pill" style="--rc:${rankInfo.color}">${U.esc(rankInfo.name)} · ${U.formatNumber(rp)} RP</span>
+              </div>
+              <div class="ph-sub-row">
+                <span class="ph-title-badge">${U.esc(pickTitle)}</span>
+                <span class="plat-pill ${hasCross ? 'cross' : ''}">${hasCross ? 'Web + Android' : plats.includes('android') ? 'Android' : 'Web'}</span>
+              </div>
+              ${pickBio ? `<p class="ph-bio">${U.esc(pickBio)}</p>` : ''}
               <div class="lvl-row"><span class="lvl-pill">Seviye ${lvl.level}</span><span class="muted small num">${lvl.current} / ${lvl.needed} XP</span></div>
               <div class="xp-bar"><div style="width:${lvl.pct}%"></div></div>
+              ${rankInfo.nextName ? `<div class="rank-next small muted num">Sonraki Rank (${U.esc(rankInfo.nextName)}): ${U.formatNumber(rp)} / ${U.formatNumber(rankInfo.nextMin)} RP</div>` : `<div class="rank-next small muted">En yüksek ligdesin!</div>`}
             </div>
           </div>
 
@@ -340,11 +359,36 @@
             ${boardCard('backgammon', 'Tavla')}
           </div>
 
-          <div class="avatar-box">
-            <div class="small muted" style="margin-bottom:8px">Avatarını değiştir</div>
-            <div class="avatar-list">
-              ${Achievements.AVATARS.map((av) => `<button class="av-btn ${av === pickAvatar ? 'active' : ''}" data-av="${av}">${av}</button>`).join('')}
+          <div class="avatar-box prof-custom-card">
+            <div class="choice-title" style="margin-top:0">Avatar</div>
+            <div class="avatar-list" style="margin-bottom:14px">
+              ${Achievements.AVATARS.map((av) => `<button type="button" class="av-btn ${av === pickAvatar ? 'active' : ''}" data-av="${av}">${av}</button>`).join('')}
             </div>
+
+            <div class="choice-title">Avatar Çerçevesi</div>
+            <div class="chips" style="margin-bottom:14px">
+              ${Profile.FRAMES.map((fr) => `<button type="button" class="chip ${fr.id === pickFrame ? 'active' : ''}" data-pframe="${fr.id}">${U.esc(fr.name)}</button>`).join('')}
+            </div>
+
+            <div class="choice-title">Profil Vurgu Rengi</div>
+            <div class="prof-accents" style="margin-bottom:14px">
+              ${Profile.ACCENTS.map((ac) => `<button type="button" class="pa-btn ${ac.id === pickAccent ? 'active' : ''}" data-paccent="${ac.id}" style="--pa:${ac.hex}" title="${U.esc(ac.name)}">${U.esc(ac.name)}</button>`).join('')}
+            </div>
+
+            <label class="field" style="margin-bottom:10px">
+              <span>Ünvan (Hızlı seç veya yaz)</span>
+              <div class="chips" style="margin-bottom:8px">
+                ${Profile.TITLES.map((t) => `<button type="button" class="chip ${t === pickTitle ? 'active' : ''}" data-ptitle="${U.esc(t)}">${U.esc(t)}</button>`).join('')}
+              </div>
+              <input id="pc-title" maxlength="28" value="${U.esc(pickTitle)}" placeholder="Ünvanın">
+            </label>
+
+            <label class="field" style="margin-bottom:12px">
+              <span>Kısa Biyografi</span>
+              <input id="pc-bio" maxlength="120" value="${U.esc(pickBio)}" placeholder="Kendinden kısaca bahset…">
+            </label>
+
+            <button type="button" class="btn primary block" id="pc-save">Profili Kaydet</button>
           </div>
 
           ${achHtml}
@@ -352,12 +396,54 @@
           <button class="btn danger block" id="logout" style="margin-top:18px">${Icons.svg('logout', 16)} Çıkış Yap</button>
         `, { title: 'Profil & Başarımlar' });
 
+        let nextFrame = pickFrame;
+        let nextAccent = pickAccent;
+
         el.querySelectorAll('[data-av]').forEach((b) => b.addEventListener('click', async () => {
           Sound.click();
           await AuthService.updateAvatar(b.dataset.av);
           this.toast('Avatar güncellendi');
           this.profile();
         }));
+        el.querySelectorAll('[data-pframe]').forEach((b) => b.addEventListener('click', () => {
+          Sound.click();
+          nextFrame = b.dataset.pframe;
+          el.querySelectorAll('[data-pframe]').forEach((x) => x.classList.toggle('active', x === b));
+          const av = el.querySelector('.ph-avatar');
+          if (av) av.className = `ph-avatar frame-${nextFrame}`;
+        }));
+        el.querySelectorAll('[data-paccent]').forEach((b) => b.addEventListener('click', () => {
+          Sound.click();
+          nextAccent = b.dataset.paccent;
+          el.querySelectorAll('[data-paccent]').forEach((x) => x.classList.toggle('active', x === b));
+          const hero = el.querySelector('.profile-hero');
+          if (hero) hero.className = `profile-hero accent-${nextAccent}`;
+        }));
+        el.querySelectorAll('[data-ptitle]').forEach((b) => b.addEventListener('click', () => {
+          Sound.click();
+          el.querySelector('#pc-title').value = b.dataset.ptitle;
+          el.querySelectorAll('[data-ptitle]').forEach((x) => x.classList.toggle('active', x === b));
+        }));
+        el.querySelector('#pc-save').addEventListener('click', async () => {
+          Sound.click();
+          const btn = el.querySelector('#pc-save');
+          btn.disabled = true;
+          try {
+            await AuthService.updateProfile({
+              frame: nextFrame,
+              accent: nextAccent,
+              title: el.querySelector('#pc-title').value.trim(),
+              bio: el.querySelector('#pc-bio').value.trim(),
+            });
+            Sound.correct();
+            this.toast('Profil özelleştirmeleri kaydedildi');
+            this.profile();
+          } catch (err) {
+            Sound.wrong();
+            this.toast(err.message);
+            btn.disabled = false;
+          }
+        });
         el.querySelector('#logout').addEventListener('click', () => {
           this.confirm('Hesabından çıkış yapmak istiyor musun?', async () => {
             await AuthService.logout();
@@ -434,17 +520,36 @@
 
     async scores(selected) {
       this.cleanup();
-      const gid = selected || (games[0] && games[0].id);
+      const gid = selected || 'global';
+      const isGlobal = gid === 'global';
       const isBoard = gid === 'chess' || gid === 'backgammon';
-      const list = isBoard
-        ? await BoardService.leaderboard(gid, 20)
-        : await ScoreService.top(gid, 20);
+      const list = isGlobal
+        ? await ScoreService.globalLeaderboard(30)
+        : isBoard
+          ? await BoardService.leaderboard(gid, 20)
+          : await ScoreService.top(gid, 20);
       const me = AuthService.user();
 
       const rowsHtml = list.length ? `<ol class="leaderboard">
         ${list.map((r, i) => {
           const lvl = Profile.getLevelInfo(r.xp || 0).level;
           const isMe = me && r.userId === me.id;
+          if (isGlobal) {
+            const rank = r.rank || Profile.getRankInfo(r.rankPoints || 0);
+            const plats = Array.isArray(r.platforms) ? r.platforms : [r.platform || 'web'];
+            const platLbl = (plats.includes('web') && plats.includes('android')) ? 'Web + Android' : plats.includes('android') ? 'Android' : 'Web';
+            return `<li class="${isMe ? 'is-me' : ''}">
+              <span class="lb-rank">${i + 1}</span>
+              <span class="lb-av frame-${U.esc(r.frame || 'none')}">${r.avatar || Icons.svg('user', 16)}</span>
+              <span class="lb-name">
+                ${U.esc(r.name)}
+                <span class="rank-pill sm" style="--rc:${rank.color}">${U.esc(rank.name)}</span>
+                <span class="plat-pill sm">${platLbl}</span>
+                <small>${U.esc(r.title || 'Yeni Çaylak')} · Sv.${lvl} · ${r.wins || 0}G / ${r.played || 0} oyun</small>
+              </span>
+              <span class="lb-score">${U.formatNumber(r.rankPoints || 0)}<small class="lb-sub">RP</small></span>
+            </li>`;
+          }
           if (isBoard) {
             return `<li class="${isMe ? 'is-me' : ''}">
               <span class="lb-rank">${i + 1}</span>
@@ -460,7 +565,7 @@
             <span class="lb-score">${U.formatNumber(r.score)}</span>
           </li>`;
         }).join('')}
-      </ol>` : `<p class="empty">${isBoard ? 'Bu oyunda henüz kayıtlı Yapay Zekâ veya Online maç yok.' : 'Bu oyunda henüz üye skoru yok. İlk kaydı sen oluştur.'}</p>`;
+      </ol>` : `<p class="empty">${isGlobal ? 'Henüz sıralamaya giren üye yok.' : isBoard ? 'Bu oyunda henüz kayıtlı Yapay Zekâ veya Online maç yok.' : 'Bu oyunda henüz üye skoru yok. İlk kaydı sen oluştur.'}</p>`;
 
       const el = this.renderShell('scores', `
         ${!me ? `<div class="guest-notice compact">
@@ -468,8 +573,10 @@
           <button class="btn primary small" data-act="go-auth">Giriş Yap</button>
         </div>` : ''}
         <div class="tabs">
+          <button class="tab ${isGlobal ? 'active' : ''}" data-tab="global">${Icons.svg('crown', 15)}<span>Genel Rank</span></button>
           ${games.map((g) => `<button class="tab ${g.id === gid ? 'active' : ''}" data-tab="${g.id}">${Icons.game(g.id, 15)}<span>${U.esc(g.name)}</span></button>`).join('')}
         </div>
+        ${isGlobal ? `<div class="board-lb-note">${Icons.svg('trophy', 14)}<span>Rank puanı (<b>RP</b>): XP + galibiyet bonusu + Satranç/Tavla zaferleri. Web ve Android oyuncuları ortak ligde yarışır.</span></div>` : ''}
         ${isBoard ? `<div class="board-lb-note">${Icons.svg('info', 14)}<span>Kazanma oranı sıralamasına yalnızca <b>Yapay Zekâ</b> ve <b>Online Oda</b> maçları dahil edilir.</span></div>` : ''}
         ${rowsHtml}
       `, { title: 'Üye Sıralaması' });
@@ -483,9 +590,11 @@
       this.cleanup();
       const s = Settings.get();
       const loggedIn = AuthService.isLoggedIn();
+      const curApi = window.AppConfig ? AppConfig.getApiBase() : '';
+      const plat = window.AppConfig ? AppConfig.platform() : 'web';
       const el = this.renderShell('settings', `
         <div class="guest-notice compact" style="margin-bottom:14px">
-          <span>${loggedIn ? Profile.getAvatar() : Icons.svg('user', 16)} <b>${U.esc(Profile.getName())}</b> · ${loggedIn ? 'Üye' : 'Misafir'}</span>
+          <span>${loggedIn ? Profile.getAvatar() : Icons.svg('user', 16)} <b>${U.esc(Profile.getName())}</b> · ${loggedIn ? 'Üye' : 'Misafir'} <span class="plat-pill sm">${plat === 'android' ? 'Android' : 'Web'}</span></span>
           <button class="btn ghost small" id="go-prof">Profil</button>
         </div>
         <div class="settings-list">
@@ -499,6 +608,18 @@
           </label>
         </div>
         <button class="btn primary block" id="save">Kaydet</button>
+
+        <h3 class="section-title">Çapraz Platform Sunucu Bağlantısı <span>Web & Android</span></h3>
+        <div class="api-box">
+          <p class="small muted" style="margin:0 0 8px">Web tarayıcısı ve Android uygulamasındaki oyuncuların aynı odalarda ve ortak sıralamada buluşması için canlı Node.js sunucu adresini girin (aynı sunucudan açıyorsanız boş bırakın).</p>
+          <input id="api-base" value="${U.esc(curApi)}" placeholder="https://bilgi-arenasi.onrender.com veya http://192.168.1.25:8080" autocomplete="off">
+          <div class="api-actions">
+            <button type="button" class="btn primary small" id="save-api">Bağlan ve Kaydet</button>
+            <button type="button" class="btn ghost small" id="clear-api">Varsayılana Dön</button>
+          </div>
+          <p class="small muted" id="api-status" style="margin:6px 0 0">${curApi ? `Aktif sunucu: ${U.esc(curApi)}` : (plat === 'android' ? 'Henüz uzak sunucu ayarlanmadı.' : 'Varsayılan: bulunulan adres')}</p>
+        </div>
+
         <button class="btn ghost block" id="clearcache">${Icons.svg('reload', 16)} Önbelleği Temizle ve Yenile</button>
         <button class="btn danger block" id="cleardata">Yerel Verileri Sil</button>
 
@@ -509,7 +630,7 @@
           <button type="button" class="switch-row legal-row" data-legal="cookies"><span>Çerez ve Yerel Depolama<small>Tarayıcıda tutulan anahtarlar</small></span>${Icons.svg('next', 16)}</button>
           <button type="button" class="switch-row legal-row" data-legal="copyright"><span>Telif Hakları ve Sorumluluk Reddi<small>İçerik niteliği ve açık kaynak lisansları</small></span>${Icons.svg('next', 16)}</button>
         </div>
-        <p class="app-foot">Bilgi Arenası · v1.6</p>
+        <p class="app-foot">Bilgi Arenası · v1.7</p>
       `, { title: 'Ayarlar' });
 
       el.querySelector('#go-prof').addEventListener('click', () => { Sound.click(); this.profile(); });
@@ -518,6 +639,40 @@
         Sound.click();
         this.toast('Ayarlar kaydedildi');
         this.home();
+      });
+      el.querySelector('#save-api').addEventListener('click', async () => {
+        if (!window.AppConfig) return;
+        const val = el.querySelector('#api-base').value.trim();
+        const st = el.querySelector('#api-status');
+        if (!val) {
+          AppConfig.setApiBase('');
+          st.textContent = 'Varsayılan sunucuya dönüldü.';
+          await AuthService.init();
+          this.toast('Sunucu adresi sıfırlandı');
+          return;
+        }
+        st.textContent = 'Bağlantı test ediliyor…';
+        try {
+          const normalized = await AppConfig.testConnection(val);
+          AppConfig.setApiBase(normalized);
+          el.querySelector('#api-base').value = normalized;
+          st.textContent = `Bağlandı: ${normalized}`;
+          Sound.correct();
+          await AuthService.init();
+          this.toast('Sunucu bağlantısı doğrulandı');
+        } catch (err) {
+          Sound.wrong();
+          st.textContent = `Bağlantı hatası: ${err.message}`;
+        }
+      });
+      el.querySelector('#clear-api').addEventListener('click', async () => {
+        if (!window.AppConfig) return;
+        AppConfig.setApiBase('');
+        el.querySelector('#api-base').value = '';
+        el.querySelector('#api-status').textContent = 'Varsayılan sunucuya dönüldü.';
+        await AuthService.init();
+        Sound.click();
+        this.toast('Sunucu adresi sıfırlandı');
       });
       el.querySelector('#clearcache').addEventListener('click', async () => {
         Sound.click();

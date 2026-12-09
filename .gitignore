@@ -5,8 +5,16 @@ data/*.sqlite*
 
 # Dependencies & environment
 node_modules/
+www/
 .env
 .env.local
+
+# Android build artifacts
+android/.gradle/
+android/app/build/
+android/local.properties
+*.apk
+*.aab
 
 # OS & editor files
 .DS_Store

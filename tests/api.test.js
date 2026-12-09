@@ -11,16 +11,16 @@ if (hadDb) fs.unlinkSync(dbFile);
 
 const { handleApi } = require('../server.js');
 
-async function call(method, urlPath, body, token) {
+async function call(method, urlPath, body, token, extraHeaders = {}) {
   const req = new EventEmitter();
   req.method = method;
   req.url = urlPath;
-  req.headers = { host: 'localhost' };
+  req.headers = Object.assign({ host: 'localhost' }, extraHeaders);
   if (token) req.headers.authorization = 'Bearer ' + token;
 
-  let status = 200, raw = '';
+  let status = 200, raw = '', resHeaders = {};
   const res = {
-    writeHead(s) { status = s; },
+    writeHead(s, h) { status = s; if (h) resHeaders = h; },
     end(d) { raw = d || ''; },
   };
   const p = handleApi(req, res, new URL(urlPath, 'http://localhost'));
@@ -29,7 +29,7 @@ async function call(method, urlPath, body, token) {
     req.emit('end');
   });
   await p;
-  return { status, body: raw ? JSON.parse(raw) : {} };
+  return { status, headers: resHeaders, body: raw ? JSON.parse(raw) : {} };
 }
 
 (async () => {
@@ -151,7 +151,32 @@ async function call(method, urlPath, body, token) {
     assert.strictEqual(rd2.body.allReady, true);
     assert.strictEqual(rd2.body.started, true);
 
-    console.log('✔ Tüm üyelik, profil, sıralama, masa oyunu, çok oyunculu oda ve eşleşme API testleri geçti.');
+    // 10. CORS preflight, Profil özelleştirme, Android platform etiketi & Genel Rank Sıralaması
+    const corsOpt = await call('OPTIONS', '/api/profile');
+    assert.strictEqual(corsOpt.status, 204);
+    assert.strictEqual(corsOpt.headers['Access-Control-Allow-Origin'], '*');
+
+    const profUp = await call('PATCH', '/api/profile', {
+      frame: 'gold',
+      title: 'Bilgi Avcısı',
+      bio: 'Android ve Web üzerinden oynuyorum.',
+      accent: 'cyan',
+    }, token, { 'x-client-platform': 'android' });
+    assert.strictEqual(profUp.status, 200);
+    assert.strictEqual(profUp.body.user.frame, 'gold');
+    assert.strictEqual(profUp.body.user.title, 'Bilgi Avcısı');
+    assert.strictEqual(profUp.body.user.accent, 'cyan');
+    assert.strictEqual(profUp.body.user.platform, 'android');
+    assert.ok(profUp.body.user.platforms.includes('web') && profUp.body.user.platforms.includes('android'));
+    assert.ok(profUp.body.user.rankPoints > 0 && profUp.body.user.rank && profUp.body.user.rank.name);
+
+    const gLead = await call('GET', '/api/leaderboard/global?limit=10');
+    assert.strictEqual(gLead.status, 200);
+    assert.ok(gLead.body.leaderboard.length >= 1);
+    assert.strictEqual(gLead.body.leaderboard[0].frame, 'gold');
+    assert.strictEqual(gLead.body.leaderboard[0].platform, 'android');
+
+    console.log('✔ Tüm üyelik, profil, rank, çok oyunculu oda, CORS ve eşleşme API testleri geçti.');
   } finally {
     if (hadDb) fs.writeFileSync(dbFile, backup, 'utf8');
     else if (fs.existsSync(dbFile)) fs.unlinkSync(dbFile);

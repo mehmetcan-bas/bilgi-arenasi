@@ -5,9 +5,12 @@
  */
 (function () {
   async function roomReq(path, body) {
-    const res = await fetch(path, {
+    const url = window.AppConfig ? AppConfig.apiUrl(path) : path;
+    const plat = window.AppConfig ? AppConfig.platform() : 'web';
+    const headers = body ? { 'Content-Type': 'application/json', 'X-Client-Platform': plat } : { 'X-Client-Platform': plat };
+    const res = await fetch(url, {
       method: body ? 'POST' : 'GET',
-      headers: body ? { 'Content-Type': 'application/json' } : undefined,
+      headers,
       body: body ? JSON.stringify(body) : undefined,
     });
     const text = await res.text();
@@ -15,7 +18,7 @@
     try { data = text ? JSON.parse(text) : {}; } catch (e) { /* html vb. */ }
     if (!res.ok) {
       if (res.status === 404 && !data.error) {
-        throw new Error('Online oda için uygulamayı Node.js sunucusundan (node server.js) çalıştırmalısınız.');
+        throw new Error('Online oda için Ayarlar ekranından canlı sunucu adresi bağlayın veya node server.js ile çalıştırın.');
       }
       throw new Error(data.error || 'Oda sunucu hatası');
     }
@@ -23,7 +26,8 @@
   }
 
   function makeRoomClient({ code, playerId, seat, players, config, maxPlayers = 2, isPublic = false, started = false }) {
-    const es = new EventSource(`/api/rooms/${encodeURIComponent(code)}/events?playerId=${encodeURIComponent(playerId)}`);
+    const evPath = `/api/rooms/${encodeURIComponent(code)}/events?playerId=${encodeURIComponent(playerId)}`;
+    const es = new EventSource(window.AppConfig ? AppConfig.apiUrl(evPath) : evPath);
     const listeners = { sync: [], join: [], ready: [], start: [], state: [], action: [], error: [] };
     let closed = false, lastSync = null;
 
