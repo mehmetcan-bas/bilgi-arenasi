@@ -67,7 +67,7 @@
         <form class="answer-row" id="form" autocomplete="off">
           <input class="answer-input" id="ans" placeholder="Cevabın..." autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
           <button type="button" class="btn pass" id="pass">Pas</button>
-          <button type="submit" class="btn primary" aria-label="Gönder">${Icons.svg('check', 18)}</button>
+          <button type="submit" class="btn primary" id="sub" aria-label="Gönder">${Icons.svg('check', 18)}</button>
         </form>
         <div class="feedback" id="fb"></div>
       </div>`);
@@ -91,12 +91,13 @@
       app.alert('Oyun duraklatıldı', 'Devam et', () => { if (!finished) { timer.start(); focusInput(); } });
     });
 
-    function focusInput() {
-      // Mobilde klavyenin sürekli açılıp kapanmaması için sadece masaüstünde otomatik odaklan
-      if (!U.isTouch()) input.focus({ preventScroll: true });
+    function focusInput(forceKeep = false) {
+      if (forceKeep || !U.isTouch() || document.activeElement === input) {
+        try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+      }
     }
 
-    function show() {
+    function show(keepKb = false) {
       letters.forEach((L, i) => {
         L.className = 'pp-letter ' + (items[i].status === 'pending' ? '' : items[i].status) + (i === idx ? ' current' : '');
       });
@@ -104,7 +105,7 @@
       $('#hint').textContent = `${it.l} ${it.t === 'b' ? 'ile başlar' : 'içerir'}`;
       $('#qtext').textContent = it.q;
       input.value = '';
-      focusInput();
+      focusInput(keepKb);
     }
 
     function nextIndex() {
@@ -116,11 +117,11 @@
       return -1;
     }
 
-    function advance() {
+    function advance(keepKb = false) {
       const j = nextIndex();
       if (j === -1) return end(true);
       idx = j;
-      show();
+      show(keepKb);
     }
 
     function counts() {
@@ -136,6 +137,7 @@
 
     function submitAnswer() {
       if (finished) return;
+      const keepKb = document.activeElement === input;
       const val = input.value.trim();
       if (!val) return doPass();
       const it = items[idx];
@@ -150,9 +152,12 @@
         feedback(`Yanlış. Doğru cevap: ${U.upperTR(it.a[0])}`, 'no');
       }
       counts();
-      advance();
+      advance(keepKb);
       U.resetScroll();
     }
+
+    U.keepKeyboard($('#pass'), input);
+    U.keepKeyboard($('#sub'), input);
 
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.keyCode === 13) {
@@ -168,10 +173,11 @@
 
     function doPass() {
       if (finished) return;
+      const keepKb = document.activeElement === input;
       items[idx].status = 'passed';
       Sound.pass();
       feedback('Pas geçildi', '');
-      advance();
+      advance(keepKb);
       U.resetScroll();
     }
     $('#pass').addEventListener('click', doPass);

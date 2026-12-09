@@ -939,6 +939,7 @@
     const detachDraw = attachDrawingHandlers(canvas, painter, brush, (act) => room.send(act));
     wireToolControls(el, painter, brush, (act) => room.send(act));
 
+    U.keepKeyboard($('#dg-guess-send'), $('#dg-guess-in'));
     $('#dg-form').addEventListener('submit', (e) => {
       e.preventDefault();
       const inp = $('#dg-guess-in');

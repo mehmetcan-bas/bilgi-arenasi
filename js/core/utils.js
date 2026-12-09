@@ -89,15 +89,20 @@
     setTimeout(() => window.scrollTo(0, 0), 60);
   };
 
+  U.keepKeyboard = (btn, input) => {
+    if (!btn || !input) return;
+    const hold = (e) => {
+      if (document.activeElement === input) e.preventDefault();
+    };
+    btn.addEventListener('mousedown', hold);
+    btn.addEventListener('pointerdown', hold);
+  };
+
   U.lockMobileViewport = (screenEl) => {
     if (!screenEl) return () => {};
-    let baseH = window.innerHeight || 0;
+    screenEl.classList.add('screen-pp');
     const sync = () => {
-      if (window.innerHeight > baseH) baseH = window.innerHeight;
-      const vv = window.visualViewport;
-      const open = vv ? vv.height < baseH * 0.8 : false;
-      screenEl.classList.toggle('kb-open', open);
-      if (open || window.scrollY > 0) window.scrollTo(0, 0);
+      if (window.scrollY > 0) window.scrollTo(0, 0);
     };
     const vv = window.visualViewport;
     if (vv) {
@@ -112,7 +117,7 @@
         vv.removeEventListener('scroll', sync);
       }
       window.removeEventListener('scroll', sync);
-      screenEl.classList.remove('kb-open');
+      screenEl.classList.remove('screen-pp');
     };
   };
 

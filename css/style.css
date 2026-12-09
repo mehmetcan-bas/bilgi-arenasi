@@ -571,11 +571,11 @@ input { font: inherit; }
 .option:disabled { cursor: default; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
-/* ---------- Passaparola ---------- */
-.pp-wrap { position: relative; width: min(92vw, 400px, 48vh); aspect-ratio: 1; margin: 4px auto 12px; }
+/* ---------- Passaparola (Sabit boyut — klavye açılıp kapansa da değişmez) ---------- */
+.pp-wrap { position: relative; width: min(58vw, 224px); aspect-ratio: 1; margin: 2px auto 8px; flex-shrink: 0; }
 .pp-letter {
-  position: absolute; width: 11%; aspect-ratio: 1; border-radius: 50%;
-  display: grid; place-items: center; font-weight: 600; font-size: clamp(.72rem, 3.4vw, .95rem);
+  position: absolute; width: 11.5%; aspect-ratio: 1; border-radius: 50%;
+  display: grid; place-items: center; font-weight: 600; font-size: clamp(.65rem, 2.7vw, .85rem);
   background: var(--surface); border: 1px solid var(--border-strong); color: var(--on-surface-muted);
   transform: translate(-50%, -50%); transition: background .2s, transform .2s var(--ease), border-color .2s, color .2s;
 }
@@ -584,14 +584,22 @@ input { font: inherit; }
 .pp-letter.wrong { background: var(--error); border-color: var(--error); color: var(--neutral); }
 .pp-letter.passed { background: var(--surface-raised); border-color: var(--primary); color: var(--on-surface); }
 .pp-center { position: absolute; inset: 18%; border-radius: 50%; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 6px; }
-.pp-time { font-family: var(--font-mono); font-size: clamp(1.9rem, 9vw, 2.8rem); font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; }
+.pp-time { font-family: var(--font-mono); font-size: clamp(1.5rem, 6.5vw, 2rem); font-weight: 500; letter-spacing: -.04em; font-variant-numeric: tabular-nums; line-height: 1; }
 .pp-time.warn { color: var(--error); }
-.pp-score { display: flex; gap: 14px; margin-top: 8px; font-family: var(--font-mono); font-size: 14px; }
+.pp-score { display: flex; gap: 12px; margin-top: 4px; font-family: var(--font-mono); font-size: 12px; }
 .pp-score span { display: inline-flex; align-items: center; gap: 4px; }
 .pp-score .c { color: var(--ok); } .pp-score .w { color: var(--error); }
-.pp-q { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 14px 16px; text-align: center; }
+.pp-q { background: var(--surface); border: 1px solid var(--border); border-radius: var(--r-lg); padding: 10px 12px; text-align: center; min-height: 74px; display: flex; flex-direction: column; justify-content: center; }
 .pp-q .pp-hint { font-size: 12px; color: var(--on-surface-faint); font-weight: 500; letter-spacing: .02em; }
-.pp-q .pp-text { font-size: 16px; font-weight: 500; margin-top: 4px; line-height: 23px; }
+.pp-q .pp-text { font-size: 14.5px; font-weight: 500; margin-top: 4px; line-height: 20px; }
+@media (min-width: 640px) {
+  .pp-wrap { width: min(70vw, 340px); margin: 4px auto 12px; }
+  .pp-letter { font-size: .92rem; }
+  .pp-time { font-size: 2.5rem; }
+  .pp-score { margin-top: 8px; font-size: 14px; gap: 14px; }
+  .pp-q { padding: 14px 16px; min-height: 86px; }
+  .pp-q .pp-text { font-size: 16px; line-height: 23px; }
+}
 .answer-row { display: flex; gap: 8px; margin-top: 10px; align-items: center; }
 .answer-row .answer-input { flex: 1; min-width: 0; }
 .answer-row .btn { padding: 8px 16px; }
@@ -1202,16 +1210,10 @@ input { font: inherit; }
 }
 
 .answer-input { scroll-margin-top: 0; scroll-margin-bottom: 0; }
-.screen.kb-open { min-height: auto; padding-top: 8px; padding-bottom: 8px; }
-.screen.kb-open .topbar { margin-bottom: 8px; min-height: 36px; }
-.screen.kb-open .duel-bar { padding: 6px 10px; margin-bottom: 6px; }
-.screen.kb-open .pp-wrap { width: min(52vw, 196px); margin: 0 auto 6px; }
-.screen.kb-open .pp-time { font-size: 1.55rem; }
-.screen.kb-open .pp-score { margin-top: 4px; font-size: 12px; }
-.screen.kb-open .pp-q { padding: 10px 12px; }
-.screen.kb-open .pp-q .pp-text { font-size: 14px; line-height: 19px; }
-.screen.kb-open .answer-row { margin-top: 8px; }
-.screen.kb-open .feedback { margin-top: 6px; min-height: 1.2em; }
+.screen.screen-pp .topbar { margin-bottom: 8px; min-height: 36px; }
+.screen.screen-pp .duel-bar { margin-bottom: 6px; padding: 6px 10px; }
+.screen.screen-pp .answer-row { margin-top: 8px; }
+.screen.screen-pp .feedback { margin-top: 6px; min-height: 1.4em; }
 
 /* --- Masa Oyunları Profil & Sıralama --- */
 .board-stats-grid {

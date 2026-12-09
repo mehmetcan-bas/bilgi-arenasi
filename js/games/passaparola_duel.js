@@ -130,7 +130,9 @@
       input.disabled = !canAct;
       $('#pdpass').disabled = !canAct;
       $('#pdsub').disabled = !canAct;
-      if (canAct && !U.isTouch()) input.focus({ preventScroll: true });
+      if (canAct && (!U.isTouch() || document.activeElement === input)) {
+        try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
+      }
 
       $('#pdfb').textContent = S.msg || '';
       $('#pdfb').className = 'feedback ' + (S.fbCls || '');
@@ -215,6 +217,9 @@
       handleAction(isOnline ? ctx.seat : S.turn, val ? { type: 'answer', val } : { type: 'pass' });
       U.resetScroll();
     }
+
+    U.keepKeyboard($('#pdpass'), input);
+    U.keepKeyboard($('#pdsub'), input);
 
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.keyCode === 13) {
