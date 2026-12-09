@@ -65,7 +65,7 @@
           <div class="pp-text" id="qtext"></div>
         </div>
         <form class="answer-row" id="form" autocomplete="off">
-          <input class="answer-input" id="ans" placeholder="Cevabın..." autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+          <input class="answer-input" id="ans" type="text" inputmode="text" placeholder="Cevabın..." autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
           <button type="button" class="btn pass" id="pass">Pas</button>
           <button type="submit" class="btn primary" id="sub" aria-label="Gönder">${Icons.svg('check', 18)}</button>
         </form>

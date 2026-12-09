@@ -56,7 +56,7 @@
           <div class="pp-text" id="pdq">Hazırlanıyor...</div>
         </div>
         <form class="answer-row" id="pdform" autocomplete="off">
-          <input class="answer-input" id="pdans" placeholder="Cevabın..." autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
+          <input class="answer-input" id="pdans" type="text" inputmode="text" placeholder="Cevabın..." autocapitalize="off" autocorrect="off" spellcheck="false" enterkeyhint="send">
           <button type="button" class="btn pass" id="pdpass">Pas</button>
           <button type="submit" class="btn primary" id="pdsub" aria-label="Gönder">${Icons.svg('check', 18)}</button>
         </form>
