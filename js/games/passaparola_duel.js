@@ -61,6 +61,7 @@
           <button type="submit" class="btn primary" id="pdsub" aria-label="Gönder">${Icons.svg('check', 18)}</button>
         </form>
         <div class="feedback" id="pdfb"></div>
+        <div class="pp-kb" id="pd-kb"></div>
       </div>`);
 
     const $ = (s) => el.querySelector(s);
@@ -130,6 +131,7 @@
       input.disabled = !canAct;
       $('#pdpass').disabled = !canAct;
       $('#pdsub').disabled = !canAct;
+      $('#pd-kb').classList.toggle('disabled', !canAct);
       if (canAct && (!U.isTouch() || document.activeElement === input)) {
         try { input.focus({ preventScroll: true }); } catch (e) { input.focus(); }
       }
@@ -240,11 +242,22 @@
       U.resetScroll();
     });
 
+    const unmountKb = U.mountTurkishKeyboard($('#pd-kb'), input, {
+      onSubmit: submitDuel,
+      onPass: () => {
+        if (!S || S.done || input.disabled) return;
+        input.value = '';
+        handleAction(isOnline ? ctx.seat : S.turn, { type: 'pass' });
+      },
+      isEnabled: () => !!S && !S.done && !input.disabled,
+    });
+
     const unbindVp = U.lockMobileViewport(el);
     app.setCleanup(() => {
       tmr && tmr.stop();
       clearTimeout(nextT);
       unbindVp();
+      unmountKb && unmountKb();
       if (ctx.room) ctx.room.close();
     });
     app.bindBack(el, 'Düellodan çıkmak istiyor musun?');

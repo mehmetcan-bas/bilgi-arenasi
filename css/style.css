@@ -571,8 +571,8 @@ input { font: inherit; }
 .option:disabled { cursor: default; }
 @keyframes shake { 25% { transform: translateX(-4px); } 75% { transform: translateX(4px); } }
 
-/* ---------- Passaparola (Sabit boyut — klavye açılıp kapansa da değişmez) ---------- */
-.pp-wrap { position: relative; width: min(54vw, 204px); aspect-ratio: 1; margin: 0 auto 6px; flex-shrink: 0; }
+/* ---------- Passaparola (Sabit boyut — yerleşik Türkçe klavye ile tam uyumlu) ---------- */
+.pp-wrap { position: relative; width: min(60vw, 226px); aspect-ratio: 1; margin: 2px auto 8px; flex-shrink: 0; }
 .pp-letter {
   position: absolute; width: 11.5%; aspect-ratio: 1; border-radius: 50%;
   display: grid; place-items: center; font-weight: 600; font-size: clamp(.62rem, 2.5vw, .8rem);
@@ -1210,10 +1210,49 @@ input { font: inherit; }
 }
 
 .answer-input { scroll-margin-top: 0; scroll-margin-bottom: 0; }
+.screen.screen-pp { padding-bottom: max(22px, calc(16px + var(--safe-bottom))); }
 .screen.screen-pp .topbar { margin-bottom: 4px; min-height: 34px; }
 .screen.screen-pp .duel-bar { margin-bottom: 6px; padding: 6px 10px; }
 .screen.screen-pp .answer-row { margin-top: 8px; }
 .screen.screen-pp .feedback { margin-top: 6px; min-height: 1.4em; }
+
+/* Passaparola Yerleşik Türkçe QWERTY Klavye */
+.pp-kb {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  margin-top: auto;
+  padding-top: 8px;
+  user-select: none;
+  touch-action: manipulation;
+}
+.pp-kb.disabled { opacity: .45; pointer-events: none; }
+.pp-krow { display: flex; gap: 4px; justify-content: center; }
+.pp-key {
+  flex: 1;
+  min-width: 0;
+  height: 46px;
+  padding: 0 2px;
+  border-radius: var(--r-sm);
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  border-bottom: 2px solid var(--border-strong);
+  color: var(--on-surface);
+  font-weight: 600;
+  font-size: 14px;
+  display: grid;
+  place-items: center;
+  transition: transform .05s, background .08s;
+  -webkit-tap-highlight-color: transparent;
+}
+.pp-key.pressed, .pp-key:active { transform: translateY(1px); background: var(--surface-hover); }
+.pp-key.wide { flex: 1.55; font-size: 15px; background: var(--surface-hover); }
+.pp-key.space { flex: 3; font-size: 12px; color: var(--on-surface-muted); }
+.pp-key.act-pass { flex: 1.4; font-size: 13px; background: var(--primary-soft); border-color: rgba(115, 97, 255, .45); color: #C5BCFF; }
+.pp-key.act-send { flex: 1.85; font-size: 13px; font-weight: 700; background: var(--accent); border-color: var(--accent); color: var(--accent-ink); }
+@media (min-width: 900px) and (hover: hover) {
+  .pp-kb { display: none; }
+}
 
 /* --- Masa Oyunları Profil & Sıralama --- */
 .board-stats-grid {

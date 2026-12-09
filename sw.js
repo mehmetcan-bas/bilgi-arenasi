@@ -1,6 +1,6 @@
 /* Service worker: uygulamayı çevrimdışı da çalışır hale getirir.
  * Dosyaları değiştirdiğinde CACHE sürümünü artır ki kullanıcılar yeni sürümü alsın. */
-const CACHE = 'bilgi-arenasi-v26';
+const CACHE = 'bilgi-arenasi-v28';
 const ASSETS = [
   './', './index.html', './manifest.json', './css/style.css',
   './fonts/geist-latin-wght-normal.woff2', './fonts/geist-latin-ext-wght-normal.woff2',

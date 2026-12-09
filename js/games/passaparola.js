@@ -70,6 +70,7 @@
           <button type="submit" class="btn primary" id="sub" aria-label="Gönder">${Icons.svg('check', 18)}</button>
         </form>
         <div class="feedback" id="fb"></div>
+        <div class="pp-kb" id="pp-kb"></div>
       </div>`);
 
     const $ = (s) => el.querySelector(s);
@@ -83,7 +84,7 @@
     }, () => end(false));
 
     const unbindVp = U.lockMobileViewport(el);
-    app.setCleanup(() => { timer.stop(); unbindVp(); });
+    app.setCleanup(() => { timer.stop(); unbindVp(); unmountKb && unmountKb(); });
     app.bindBack(el, 'Oyundan çıkmak istiyor musun? İlerlemen kaybolacak.');
 
     $('#pause').addEventListener('click', () => {
@@ -181,6 +182,12 @@
       U.resetScroll();
     }
     $('#pass').addEventListener('click', doPass);
+
+    const unmountKb = U.mountTurkishKeyboard($('#pp-kb'), input, {
+      onSubmit: submitAnswer,
+      onPass: doPass,
+      isEnabled: () => !finished,
+    });
 
     function end(allAnswered) {
       if (finished) return;

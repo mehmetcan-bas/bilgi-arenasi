@@ -121,5 +121,79 @@
     };
   };
 
+  U.mountTurkishKeyboard = (container, input, { onSubmit, onPass, isEnabled } = {}) => {
+    if (!container || !input) return () => {};
+    const mobileKb = (window.AppConfig && AppConfig.platform() === 'android')
+      || U.isTouch()
+      || (window.matchMedia && window.matchMedia('(pointer: coarse)').matches);
+
+    if (mobileKb) {
+      input.readOnly = true;
+      input.setAttribute('inputmode', 'none');
+    }
+
+    const rows = [
+      ['Q', 'W', 'E', 'R', 'T', 'Y', 'U', 'I', 'O', 'P', 'Ğ', 'Ü'],
+      ['A', 'S', 'D', 'F', 'G', 'H', 'J', 'K', 'L', 'Ş', 'İ'],
+      ['Z', 'X', 'C', 'V', 'B', 'N', 'M', 'Ö', 'Ç', { k: 'BACK', lbl: '⌫', cls: 'wide' }],
+      [{ k: 'PASS', lbl: 'Pas', cls: 'act-pass' }, { k: 'SPACE', lbl: 'Boşluk', cls: 'space' }, { k: 'ENTER', lbl: 'Gönder', cls: 'act-send' }],
+    ];
+
+    container.innerHTML = rows.map((row) => `<div class="pp-krow">${row.map((item) => {
+      const k = typeof item === 'string' ? item : item.k;
+      const lbl = typeof item === 'string' ? item : item.lbl;
+      const cls = typeof item === 'string' ? '' : (' ' + item.cls);
+      return `<button type="button" class="pp-key${cls}" data-k="${k}">${lbl}</button>`;
+    }).join('')}</div>`).join('');
+
+    const can = () => (!isEnabled || isEnabled());
+
+    const handleKey = (k) => {
+      if (!can()) return;
+      if (k === 'ENTER') { onSubmit && onSubmit(); return; }
+      if (k === 'PASS') { onPass && onPass(); return; }
+      if (k === 'BACK') {
+        const arr = Array.from(input.value);
+        arr.pop();
+        input.value = arr.join('');
+        return;
+      }
+      if (k === 'SPACE') {
+        if (input.value && !input.value.endsWith(' ')) input.value += ' ';
+        return;
+      }
+      input.value += k;
+    };
+
+    const onPtrDown = (e) => {
+      const btn = e.target.closest('.pp-key');
+      if (!btn) return;
+      e.preventDefault();
+      U.vibrate(10);
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 90);
+      handleKey(btn.dataset.k);
+    };
+
+    const onKeyDown = (e) => {
+      if (!mobileKb || !can()) return;
+      if (e.key === 'Enter' || e.keyCode === 13) { e.preventDefault(); onSubmit && onSubmit(); return; }
+      if (e.key === 'Backspace') { e.preventDefault(); handleKey('BACK'); return; }
+      if (e.key === ' ') { e.preventDefault(); handleKey('SPACE'); return; }
+      if (e.key && e.key.length === 1 && /^[a-zA-ZçğıöşüÇĞİÖŞÜ0-9]$/.test(e.key)) {
+        e.preventDefault();
+        handleKey(U.upperTR(e.key));
+      }
+    };
+
+    container.addEventListener('pointerdown', onPtrDown);
+    if (mobileKb) document.addEventListener('keydown', onKeyDown);
+
+    return () => {
+      container.removeEventListener('pointerdown', onPtrDown);
+      if (mobileKb) document.removeEventListener('keydown', onKeyDown);
+    };
+  };
+
   window.U = U;
 })();
