@@ -177,7 +177,7 @@
         ${app.header(game.name)}
         <div class="content intro">
           <div class="intro-head">
-            <div class="intro-icon" style="--gc:${game.colors[0]}">${Icons.game(opts.parentId || game.id, 24)}</div>
+            <div class="intro-icon" style="--gc:${game.colors[0]};--gc2:${game.colors[1] || game.colors[0]}">${Icons.game(opts.parentId || game.id, 24)}</div>
             <p>${U.esc(game.desc)}</p>
           </div>
           ${switchHtml}
@@ -377,6 +377,7 @@
       const g = app.games.find((x) => x.id === gameId);
       Sound.win();
       U.vibrate([60, 40, 60]);
+      if (!draw && U.burstConfetti) U.burstConfetti();
 
       const el = app.render(`
         <div class="result">
@@ -430,7 +431,7 @@
         ${app.header(game.name)}
         <div class="content intro">
           <div class="intro-head">
-            <div class="intro-icon" style="--gc:${game.colors[0]}">${Icons.game(game.id, 24)}</div>
+            <div class="intro-icon" style="--gc:${game.colors[0]};--gc2:${game.colors[1] || game.colors[0]}">${Icons.game(game.id, 24)}</div>
             <p>${U.esc(game.desc)}</p>
           </div>
           ${opts.rules ? `<div class="rules">${opts.rules}</div>` : ''}
@@ -616,6 +617,7 @@
       else if (outcome === 'draw') Sound.click();
       else Sound.lose();
       U.vibrate(outcome === 'win' ? [60, 40, 60] : 160);
+      if (outcome === 'win' && U.burstConfetti) U.burstConfetti();
 
       let badgeHtml = '';
       if (mode === 'local') {

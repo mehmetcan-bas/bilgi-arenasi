@@ -195,5 +195,27 @@
     };
   };
 
+  U.burstConfetti = () => {
+    try {
+      if (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const palette = ['#C7FF4D', '#38BDF8', '#F5B544', '#EC4899', '#A78BFA', '#3DD68C'];
+      const layer = document.createElement('div');
+      layer.className = 'confetti-layer';
+      for (let i = 0; i < 26; i++) {
+        const p = document.createElement('i');
+        const col = palette[i % palette.length];
+        const left = 10 + Math.random() * 80;
+        const dx = Math.round((Math.random() - 0.5) * 140);
+        const rot = Math.round(Math.random() * 540 - 270);
+        const delay = Math.round(Math.random() * 220);
+        const dur = 1150 + Math.round(Math.random() * 500);
+        p.style.cssText = `left:${left}%;background:${col};--dx:${dx}px;--rot:${rot}deg;animation-delay:${delay}ms;animation-duration:${dur}ms`;
+        layer.appendChild(p);
+      }
+      document.body.appendChild(layer);
+      setTimeout(() => layer.remove(), 1900);
+    } catch (e) { /* yoksay */ }
+  };
+
   window.U = U;
 })();

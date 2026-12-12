@@ -189,14 +189,15 @@
         + (D.draw ? D.draw.length : 0);
 
       const contentHtml = `
-        <section class="page-head">
-          <div>
+        <section class="page-head hero-banner">
+          <div class="hero-copy">
+            <span class="hero-kicker">${Icons.svg('zap', 13)} Canlı Bilgi & Strateji Arenası</span>
             <h2>Bilgi Arenası</h2>
-            <p>Kelime, genel kültür, coğrafya ve hız oyunları. İstediğin oyuna hemen başla.</p>
+            <p>Kelime, genel kültür, harita, çizim ve klasik masa oyunları. Web’den ya da Android’den hemen başla.</p>
           </div>
           <div class="page-stats">
-            <div><b>${games.length}</b><span>Oyun</span></div>
-            <div><b>${U.formatNumber(totalItems)}</b><span>Soru ve kelime</span></div>
+            <div class="ps-card"><b>${games.length}</b><span>Oyun</span></div>
+            <div class="ps-card"><b>${U.formatNumber(totalItems)}</b><span>Soru ve kelime</span></div>
           </div>
         </section>
 
@@ -215,13 +216,13 @@
             const hasDuel = g.id === 'conquer' || isDraw || isBoard || (window.Duel && Duel.has(g.id));
             const subTag = isDraw ? ' · 2–8 Kişi' : isBoard ? ' · AI & Online' : (window.Duel && Duel.has(g.id) ? ' · 1–2 Kişi' : '');
             return `
-            <button class="game-card" data-game="${g.id}" data-cat="${GAME_CATS[g.id] || 'trivia'}" data-duel="${hasDuel ? '1' : '0'}" data-title="${U.esc(U.fold(g.name + ' ' + g.desc))}" style="--gc:${g.colors[0]}">
-              <span class="gc-icon">${Icons.game(g.id, 20)}</span>
+            <button class="game-card" data-game="${g.id}" data-cat="${GAME_CATS[g.id] || 'trivia'}" data-duel="${hasDuel ? '1' : '0'}" data-title="${U.esc(U.fold(g.name + ' ' + g.desc))}" style="--gc:${g.colors[0]};--gc2:${g.colors[1] || g.colors[0]};--i:${Math.min(i, 12)}">
+              <span class="gc-icon">${Icons.game(g.id, 21)}</span>
               <span class="gc-name">${U.esc(g.name)}</span>
               <span class="gc-desc">${U.esc(g.desc)}</span>
               <span class="gc-foot">
                 <span>${CAT_LABELS[GAME_CATS[g.id]] || 'Bilgi'}${subTag}</span>
-                ${bests[i] ? `<span class="gc-best">En iyi <b>${U.formatNumber(bests[i])}</b></span>` : '<span>Oyna</span>'}
+                ${bests[i] ? `<span class="gc-best">En iyi <b>${U.formatNumber(bests[i])}</b></span>` : '<span class="gc-play">Oyna →</span>'}
               </span>
             </button>`;
           }).join('')}
@@ -709,6 +710,7 @@
       const isRecord = score > 0 && score > prevBest;
       win ? Sound.win() : Sound.lose();
       U.vibrate(win ? [60, 40, 60] : 200);
+      if (win && score > 0 && U.burstConfetti) U.burstConfetti();
 
       let rankBadge = '';
       if (sub.guest) {
@@ -794,7 +796,7 @@
         ${this.header(game.name)}
         <div class="content intro">
           <div class="intro-head">
-            <div class="intro-icon" style="--gc:${game.colors[0]}">${Icons.game(game.id, 24)}</div>
+            <div class="intro-icon" style="--gc:${game.colors[0]};--gc2:${game.colors[1] || game.colors[0]}">${Icons.game(game.id, 24)}</div>
             <p>${U.esc(game.desc)}</p>
           </div>
           ${switchHtml}
