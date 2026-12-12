@@ -203,7 +203,7 @@
         if (!g) return '';
         return `
           <button class="spot-card" data-game="${g.id}" style="--gc:${g.colors[0]};--gc2:${g.colors[1] || g.colors[0]}">
-            <span class="spot-ic">${Icons.game(g.id, 20)}</span>
+            <span class="spot-ic">${Icons.game(g.id, 34)}</span>
             <span class="spot-txt">
               <b>${U.esc(g.name)}</b>
               <small>${U.esc(tag)}</small>
@@ -280,7 +280,7 @@
             const subTag = isDraw ? ' · 2–8 Kişi' : (isBoard ? ' · AI & Online' : (isChain ? ' · AI & 2 Kişi' : (window.Duel && Duel.has(g.id) ? ' · 1–2 Kişi' : '')));
             return `
             <button class="game-card" data-game="${g.id}" data-cat="${GAME_CATS[g.id] || 'trivia'}" data-duel="${hasDuel ? '1' : '0'}" data-title="${U.esc(U.fold(g.name + ' ' + g.desc))}" style="--gc:${g.colors[0]};--gc2:${g.colors[1] || g.colors[0]};--i:${Math.min(i, 12)}">
-              <span class="gc-icon">${Icons.game(g.id, 21)}</span>
+              <span class="gc-icon">${Icons.game(g.id, 42)}</span>
               <span class="gc-name">${U.esc(g.name)}</span>
               <span class="gc-desc">${U.esc(g.desc)}</span>
               <span class="gc-foot">
@@ -401,7 +401,7 @@
           return `
             <div class="board-stat-card">
               <div class="bs-head">
-                <span class="bs-icon">${Icons.game(gid, 18)}</span>
+                <span class="bs-icon">${Icons.game(gid, 28)}</span>
                 <b>${title}</b>
                 <span class="bs-rate num">${st.played ? `%${wr}` : '—'}</span>
               </div>
@@ -660,7 +660,7 @@
         </div>` : ''}
         <div class="tabs">
           <button class="tab ${isGlobal ? 'active' : ''}" data-tab="global">${Icons.svg('crown', 15)}<span>Genel Rank</span></button>
-          ${games.map((g) => `<button class="tab ${g.id === gid ? 'active' : ''}" data-tab="${g.id}">${Icons.game(g.id, 15)}<span>${U.esc(g.name)}</span></button>`).join('')}
+          ${games.map((g) => `<button class="tab ${g.id === gid ? 'active' : ''}" data-tab="${g.id}">${Icons.game(g.id, 18)}<span>${U.esc(g.name)}</span></button>`).join('')}
         </div>
         ${isGlobal ? `<div class="board-lb-note">${Icons.svg('trophy', 14)}<span>Rank puanı (<b>RP</b>): XP + galibiyet bonusu + Satranç/Tavla zaferleri. Web ve Android oyuncuları ortak ligde yarışır.</span></div>` : ''}
         ${isBoard ? `<div class="board-lb-note">${Icons.svg('info', 14)}<span>Kazanma oranı sıralamasına yalnızca <b>Yapay Zekâ</b> ve <b>Online Oda</b> maçları dahil edilir.</span></div>` : ''}
@@ -834,7 +834,7 @@
 
       const el = this.render(`
         <div class="result">
-          <div class="result-kicker">${Icons.game(gameId, 16)}<span>${U.esc(g ? g.name : '')}</span></div>
+          <div class="result-kicker">${Icons.game(gameId, 22)}<span>${U.esc(g ? g.name : '')}</span></div>
           <h2>${U.esc(title || 'Oyun bitti')}</h2>
           <div class="result-score"><span id="res-num">${U.formatNumber(score)}</span><small>puan</small></div>
           <div class="result-badges">
@@ -904,7 +904,7 @@
         ${this.header(game.name)}
         <div class="content intro">
           <div class="intro-head">
-            <div class="intro-icon" data-game="${game.id}" style="--gc:${game.colors[0]};--gc2:${game.colors[1] || game.colors[0]}">${Icons.game(game.id, 24)}</div>
+            <div class="intro-icon" data-game="${game.id}" style="--gc:${game.colors[0]};--gc2:${game.colors[1] || game.colors[0]}">${Icons.game(game.id, 52)}</div>
             <p>${U.esc(game.desc)}</p>
           </div>
           ${switchHtml}

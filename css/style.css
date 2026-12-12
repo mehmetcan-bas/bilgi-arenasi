@@ -2995,6 +2995,112 @@ input { font: inherit; }
   50% { transform: scale(1.1) rotate(6deg); filter: brightness(1.25); }
 }
 
+/* ---------- v33: Büyük oyun amblemleri & iç parça animasyonları ---------- */
+.game-card {
+  grid-template-columns: 60px 1fr;
+  column-gap: 14px;
+}
+.gc-icon {
+  width: 60px;
+  height: 60px;
+  border-radius: 16px;
+}
+.spot-ic {
+  width: 50px;
+  height: 50px;
+  border-radius: 14px;
+}
+.intro-icon {
+  width: 74px;
+  height: 74px;
+  border-radius: 20px;
+}
+.bs-icon {
+  width: 42px;
+  height: 42px;
+  border-radius: 12px;
+  display: grid;
+  place-items: center;
+  background: var(--surface-raised);
+  border: 1px solid var(--border);
+  flex-shrink: 0;
+}
+
+/* Bütün SVG yerine her oyunun kendi iç parçaları bağımsız animasyonlansın */
+[data-game] .gc-icon .game-emblem,
+[data-game] .spot-ic .game-emblem,
+.intro-icon[data-game] .game-emblem {
+  animation: none !important;
+  transition: transform .22s var(--ease-spring);
+}
+@media (hover: hover) {
+  .game-card:hover .game-emblem,
+  .spot-card:hover .game-emblem {
+    transform: scale(1.07);
+  }
+}
+
+.game-emblem .gi-spin,
+.game-emblem .gi-pulse,
+.game-emblem .gi-float,
+.game-emblem .gi-swing,
+.game-emblem .gi-wave,
+.game-emblem .gi-flip,
+.game-emblem .gi-draw {
+  transform-box: fill-box;
+  transform-origin: center;
+}
+
+.game-emblem .gi-spin { animation: giSpin 10s linear infinite; }
+@media (hover: hover) {
+  .game-card:hover .game-emblem .gi-spin,
+  .spot-card:hover .game-emblem .gi-spin { animation-duration: 2.5s; }
+}
+@keyframes giSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+.game-emblem .gi-pulse { animation: giPulse 2.3s ease-in-out infinite; }
+@keyframes giPulse {
+  0%, 100% { transform: scale(1); filter: brightness(1); }
+  50% { transform: scale(1.1); filter: brightness(1.22); }
+}
+
+.game-emblem .gi-float { animation: giFloat 2.9s ease-in-out infinite; }
+@keyframes giFloat {
+  0%, 100% { transform: translateY(1px); }
+  50% { transform: translateY(-2.6px); }
+}
+
+.game-emblem .gi-swing { animation: giSwing 2.8s ease-in-out infinite; }
+@keyframes giSwing {
+  0%, 100% { transform: rotate(-6deg); }
+  50% { transform: rotate(6deg); }
+}
+
+.game-emblem .gi-wave {
+  transform-origin: 0% 50%;
+  animation: giWave 2.4s ease-in-out infinite;
+}
+@keyframes giWave {
+  0%, 100% { transform: skewY(-3deg) scaleX(1); }
+  50% { transform: skewY(4deg) scaleX(.94); }
+}
+
+.game-emblem .gi-flip { animation: giFlip 3.4s ease-in-out infinite; }
+@keyframes giFlip {
+  0%, 70%, 100% { transform: scaleX(1); }
+  85% { transform: scaleX(.15); }
+}
+
+.game-emblem .gi-draw { animation: giDraw 2.6s ease-in-out infinite; }
+@keyframes giDraw {
+  0%, 100% { transform: translate(0, 0) rotate(0deg); }
+  35% { transform: translate(-2.5px, -2px) rotate(-8deg); }
+  70% { transform: translate(1.5px, 1px) rotate(5deg); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }

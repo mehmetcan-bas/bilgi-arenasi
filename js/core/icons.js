@@ -80,9 +80,207 @@
     return `<svg class="ic" width="${size}" height="${size}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="${sw}" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">${body}</svg>`;
   }
 
+  const GAME_SVG = {
+    passaparola: `
+      <g class="gi-spin">
+        <circle cx="24" cy="24" r="17" stroke="currentColor" stroke-width="2" stroke-opacity=".35" stroke-dasharray="3 3"/>
+        <circle cx="24" cy="7" r="3.4" fill="#C7FF4D"/>
+        <circle cx="36" cy="12" r="3" fill="#3DD68C"/>
+        <circle cx="41" cy="24" r="3" fill="#F59E0B"/>
+        <circle cx="36" cy="36" r="3" fill="#38BDF8"/>
+        <circle cx="24" cy="41" r="3" fill="#A855F7"/>
+        <circle cx="12" cy="36" r="3" fill="#FF5A6A"/>
+        <circle cx="7" cy="24" r="3" fill="#F59E0B"/>
+        <circle cx="12" cy="12" r="3" fill="#3DD68C"/>
+      </g>
+      <circle cx="24" cy="24" r="10.5" fill="currentColor" fill-opacity=".16" stroke="currentColor" stroke-width="2"/>
+      <path d="M20.5 29 24 19l3.5 10M21.8 26h4.4" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+      <polygon points="24,1.5 21.5,5.5 26.5,5.5" fill="#F59E0B"/>`,
+
+    quiz: `
+      <rect x="6" y="7" width="32" height="27" rx="8" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M14 34v7l7-7" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <g class="gi-pulse">
+        <path d="M18.5 17.2a4.3 4.3 0 0 1 8.4 1.3c0 2.6-4.1 3.3-4.1 5.6" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+        <circle cx="22.8" cy="28.3" r="1.7" fill="#C7FF4D"/>
+        <path d="m39 8 1 2.2L42.2 11l-2.2 1-1 2.2-1-2.2-2.2-1 2.2-.8Z" fill="#F5B544"/>
+      </g>`,
+
+    millionaire: `
+      <g class="gi-pulse">
+        <polygon points="14,10 34,10 42,20 24,40 6,20" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+        <path d="M6 20h36M14 10l4 10 6 20 6-20 4-10" stroke="#FFFFFF" stroke-opacity=".55" stroke-width="1.5" stroke-linejoin="round"/>
+        <path d="M21 20h6M21 24h5M23 16v13" stroke="#FDE047" stroke-width="2.3" stroke-linecap="round"/>
+      </g>
+      <circle cx="9" cy="10" r="1.8" fill="#FDE047"/>
+      <circle cx="39" cy="10" r="1.8" fill="#38BDF8"/>`,
+
+    truefalse: `
+      <rect x="5" y="10" width="17" height="24" rx="5" fill="#3DD68C" fill-opacity=".24" stroke="#3DD68C" stroke-width="2"/>
+      <path d="m10 22.5 2.7 2.8 5.3-5.6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+      <rect x="26" y="14" width="17" height="24" rx="5" fill="#FF5A6A" fill-opacity=".24" stroke="#FF5A6A" stroke-width="2"/>
+      <path d="m31.5 22.5 6 6m0-6-6 6" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+      <g class="gi-swing">
+        <path d="M25.5 6 20 18h5.5L22.5 30l9-13.5h-5.5Z" fill="#FDE047" stroke="#0B0E17" stroke-width="1.2" stroke-linejoin="round"/>
+      </g>`,
+
+    wordgame: `
+      <g class="gi-float">
+        <rect x="5" y="15" width="13" height="15" rx="3.5" fill="currentColor" fill-opacity=".22" stroke="currentColor" stroke-width="2"/>
+        <path d="M9.5 19.5v6M13.5 19.5l-3.5 3 3.5 3" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <rect x="17.5" y="9" width="13" height="15" rx="3.5" fill="#C7FF4D" fill-opacity=".28" stroke="#C7FF4D" stroke-width="2"/>
+      <path d="M26 13.5h-4v6h4M22 16.5h3.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="gi-float">
+        <rect x="30" y="18" width="13" height="15" rx="3.5" fill="#38BDF8" fill-opacity=".25" stroke="#38BDF8" stroke-width="2"/>
+        <path d="M34.5 22.5v6h4.2" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <path d="M10 38h28" stroke="currentColor" stroke-opacity=".45" stroke-width="2.2" stroke-linecap="round"/>`,
+
+    wordchain: `
+      <g class="gi-swing">
+        <rect x="5" y="17" width="17" height="11" rx="5.5" transform="rotate(-24 13.5 22.5)" fill="currentColor" fill-opacity=".2" stroke="#38BDF8" stroke-width="2.6"/>
+        <rect x="26" y="20" width="17" height="11" rx="5.5" transform="rotate(-24 34.5 25.5)" fill="#C7FF4D" fill-opacity=".22" stroke="#C7FF4D" stroke-width="2.6"/>
+        <path d="M18 26.5 30 21.5" stroke="#FFFFFF" stroke-width="2.8" stroke-linecap="round"/>
+      </g>
+      <circle cx="10" cy="11" r="4.5" fill="#38BDF8"/>
+      <circle cx="38" cy="37" r="4.5" fill="#C7FF4D"/>`,
+
+    flags: `
+      <circle cx="17" cy="31" r="10" fill="#38BDF8" fill-opacity=".2" stroke="#38BDF8" stroke-width="2"/>
+      <path d="M17 21a14 14 0 0 1 0 20M17 21a14 14 0 0 0 0 20M7.5 31h19" stroke="#38BDF8" stroke-opacity=".7" stroke-width="1.5"/>
+      <line x1="21" y1="7" x2="21" y2="39" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+      <g class="gi-wave">
+        <path d="M21 8.5c5.5-2.5 10.5 2.5 17 0v14c-6.5 2.5-11.5-2.5-17 0Z" fill="#EF4444" stroke="#FCA5A5" stroke-width="1.6" stroke-linejoin="round"/>
+        <circle cx="29" cy="15.5" r="2.6" fill="#FFFFFF"/>
+      </g>`,
+
+    hangman: `
+      <path d="M8 41h16M14 41V8h18v5" stroke="#94A3B8" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/>
+      <g class="gi-swing" style="transform-origin:32px 13px">
+        <line x1="32" y1="13" x2="32" y2="17.5" stroke="#F5B544" stroke-width="2"/>
+        <circle cx="32" cy="21" r="3.6" fill="currentColor" fill-opacity=".25" stroke="#FFFFFF" stroke-width="2.2"/>
+        <path d="M32 24.6v7.4m0-5.4-4 3m4-3 4 3m-4 2.4-3.2 4.5m3.2-4.5 3.2 4.5" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <path d="M22 41h4M29 41h4M36 41h4" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"/>`,
+
+    wordle: `
+      <rect x="6" y="6" width="10.5" height="10.5" rx="2.5" fill="#2F9E5B"/>
+      <rect x="18.7" y="6" width="10.5" height="10.5" rx="2.5" fill="#334155"/>
+      <rect x="31.5" y="6" width="10.5" height="10.5" rx="2.5" fill="#C9A227"/>
+      <rect x="6" y="18.7" width="10.5" height="10.5" rx="2.5" fill="#C9A227"/>
+      <g class="gi-flip">
+        <rect x="18.7" y="18.7" width="10.5" height="10.5" rx="2.5" fill="#2F9E5B" stroke="#C7FF4D" stroke-width="1.6"/>
+        <path d="M22 26.5 24 21l2 5.5M22.7 24.6h2.6" stroke="#FFFFFF" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round"/>
+      </g>
+      <rect x="31.5" y="18.7" width="10.5" height="10.5" rx="2.5" fill="#2F9E5B"/>
+      <rect x="6" y="31.5" width="10.5" height="10.5" rx="2.5" fill="#2F9E5B"/>
+      <rect x="18.7" y="31.5" width="10.5" height="10.5" rx="2.5" fill="#2F9E5B"/>
+      <rect x="31.5" y="31.5" width="10.5" height="10.5" rx="2.5" fill="#334155"/>`,
+
+    math: `
+      <rect x="6" y="6" width="16.5" height="16.5" rx="4.5" fill="#38BDF8" fill-opacity=".24" stroke="#38BDF8" stroke-width="2"/>
+      <rect x="25.5" y="6" width="16.5" height="16.5" rx="4.5" fill="#A855F7" fill-opacity=".24" stroke="#A855F7" stroke-width="2"/>
+      <rect x="6" y="25.5" width="16.5" height="16.5" rx="4.5" fill="#F59E0B" fill-opacity=".24" stroke="#F59E0B" stroke-width="2"/>
+      <rect x="25.5" y="25.5" width="16.5" height="16.5" rx="4.5" fill="#3DD68C" fill-opacity=".24" stroke="#3DD68C" stroke-width="2"/>
+      <g class="gi-pulse">
+        <path d="M14.2 10.5v7.5M10.5 14.2h7.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M30 14.2h7.5" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="m11.2 30.8 6 6m0-6-6 6" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
+        <path d="M30 33.8h7.5" stroke="#FFFFFF" stroke-width="2.3" stroke-linecap="round"/>
+        <circle cx="33.8" cy="30.2" r="1.4" fill="#FFFFFF"/>
+        <circle cx="33.8" cy="37.4" r="1.4" fill="#FFFFFF"/>
+      </g>`,
+
+    mathdoku: `
+      <rect x="6" y="6" width="36" height="36" rx="5" fill="currentColor" fill-opacity=".14" stroke="currentColor" stroke-width="2.2"/>
+      <path d="M18 6v36M30 6v36M6 18h36M6 30h36" stroke="#FFFFFF" stroke-opacity=".32" stroke-width="1.3"/>
+      <path d="M6 18h12v12H6M18 6v12h24" stroke="#C7FF4D" stroke-width="2.4" stroke-linejoin="round"/>
+      <g class="gi-pulse">
+        <rect x="19.5" y="19.5" width="9" height="9" rx="2" fill="#C7FF4D" fill-opacity=".35"/>
+        <path d="M24 21v6M21 24h6" stroke="#FFFFFF" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <circle cx="11.5" cy="11.5" r="2.2" fill="#38BDF8"/>
+      <circle cx="36" cy="36" r="2.2" fill="#F59E0B"/>`,
+
+    taboo: `
+      <rect x="7" y="8" width="26" height="22" rx="6" fill="currentColor" fill-opacity=".18" stroke="currentColor" stroke-width="2"/>
+      <path d="M13 15h14M13 20h10" stroke="#FFFFFF" stroke-width="2.2" stroke-linecap="round"/>
+      <g class="gi-swing">
+        <circle cx="31" cy="29" r="11" fill="#0B0E17" stroke="#FF5A6A" stroke-width="3"/>
+        <line x1="23.5" y1="21.5" x2="38.5" y2="36.5" stroke="#FF5A6A" stroke-width="3" stroke-linecap="round"/>
+      </g>`,
+
+    timeline: `
+      <path d="M13 7h22M13 35h22" stroke="#FFFFFF" stroke-width="2.6" stroke-linecap="round"/>
+      <path d="M16 7c0 8 8 10 8 14s-8 6-8 14h16c0-8-8-10-8-14s8-6 8-14Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2.2" stroke-linejoin="round"/>
+      <g class="gi-pulse">
+        <path d="M19 32.5h10l-5-5Z" fill="#F5B544"/>
+        <line x1="24" y1="21" x2="24" y2="27" stroke="#F5B544" stroke-width="2" stroke-linecap="round"/>
+      </g>
+      <path d="M8 42h32" stroke="#38BDF8" stroke-width="2" stroke-linecap="round"/>
+      <circle cx="14" cy="42" r="2.3" fill="#C7FF4D"/>
+      <circle cx="24" cy="42" r="2.3" fill="#38BDF8"/>
+      <circle cx="34" cy="42" r="2.3" fill="#F5B544"/>`,
+
+    conquer: `
+      <circle cx="24" cy="27" r="14" fill="#0EA5E9" fill-opacity=".22" stroke="#38BDF8" stroke-width="2.2"/>
+      <path d="M14 23c3-2 7-1 8 2s-2 5 1 7 5 1 8-2M26 15c2 2 5 3 7 1" stroke="#3DD68C" stroke-width="3" stroke-linecap="round"/>
+      <g class="gi-float">
+        <line x1="24" y1="6" x2="24" y2="24" stroke="#FFFFFF" stroke-width="2.4" stroke-linecap="round"/>
+        <path d="M24 7.5 36.5 11.5 24 16Z" fill="#F5B544" stroke="#FDE047" stroke-width="1.3" stroke-linejoin="round"/>
+        <circle cx="24" cy="25" r="2.4" fill="#C7FF4D"/>
+      </g>`,
+
+    drawguess: `
+      <path d="M23 8C13.5 8 7 14.5 7 23.5c0 8.2 6.2 14.5 14.2 14.5 1.8 0 3-.9 3-2.5 0-1.1-.6-1.9-.6-3 0-1.5 1.2-2.6 2.8-2.6h3.2c5.4 0 9.4-3.7 9.4-8.8C39 13.6 32 8 23 8Z" fill="currentColor" fill-opacity=".2" stroke="currentColor" stroke-width="2.2"/>
+      <circle cx="14.5" cy="19.5" r="2.4" fill="#FF5A6A"/>
+      <circle cx="19" cy="14" r="2.4" fill="#F5B544"/>
+      <circle cx="26.5" cy="14" r="2.4" fill="#38BDF8"/>
+      <circle cx="15" cy="27" r="2.4" fill="#3DD68C"/>
+      <g class="gi-draw">
+        <path d="m28 38 11.5-11.5a2.4 2.4 0 0 0-3.4-3.4L24.6 34.6 23 39.5Z" fill="#FDE047" stroke="#0B0E17" stroke-width="1.4" stroke-linejoin="round"/>
+      </g>`,
+
+    chess: `
+      <rect x="8" y="34" width="32" height="6" rx="2.5" fill="currentColor" fill-opacity=".28" stroke="currentColor" stroke-width="2"/>
+      <g class="gi-float">
+        <path d="M15 34c1-6 4.5-9.5 6.5-12-3 .5-5.5 2-7.5 1-1.5-.8-1-3 .5-4.5l4-3.5 1.5-4 4 2c4.5.8 8 4.2 8.5 9 .5 4.8-1.5 9-3.5 12Z" fill="#F8FAFC" stroke="#1E293B" stroke-width="2" stroke-linejoin="round"/>
+        <circle cx="20.5" cy="16.5" r="1.3" fill="#0F172A"/>
+        <circle cx="34" cy="10" r="2.5" fill="#C7FF4D"/>
+      </g>`,
+
+    backgammon: `
+      <rect x="6" y="7" width="36" height="34" rx="5" fill="#78350F" fill-opacity=".42" stroke="#F59E0B" stroke-width="2"/>
+      <polygon points="10,9 15,21 20,9" fill="#F59E0B" fill-opacity=".55"/>
+      <polygon points="28,9 33,21 38,9" fill="#FDE68A" fill-opacity=".45"/>
+      <circle cx="15" cy="34" r="4" fill="#F8FAFC" stroke="#1E293B" stroke-width="1.5"/>
+      <g class="gi-swing">
+        <rect x="14" y="15" width="13.5" height="13.5" rx="3.2" transform="rotate(-12 20.7 21.7)" fill="#FFFFFF" stroke="#1E293B" stroke-width="1.6"/>
+        <circle cx="18" cy="19" r="1.2" fill="#0F172A"/>
+        <circle cx="23.5" cy="24.5" r="1.2" fill="#0F172A"/>
+        <circle cx="20.7" cy="21.7" r="1.2" fill="#0F172A"/>
+        <rect x="24" y="21" width="13.5" height="13.5" rx="3.2" transform="rotate(14 30.7 27.7)" fill="#FDE68A" stroke="#78350F" stroke-width="1.6"/>
+        <circle cx="28" cy="25" r="1.2" fill="#78350F"/>
+        <circle cx="33.5" cy="25" r="1.2" fill="#78350F"/>
+        <circle cx="28" cy="30.5" r="1.2" fill="#78350F"/>
+        <circle cx="33.5" cy="30.5" r="1.2" fill="#78350F"/>
+      </g>`,
+  };
+
+  GAME_SVG.trivia_duel = GAME_SVG.quiz;
+  GAME_SVG.math_duel = GAME_SVG.math;
+  GAME_SVG.flags_duel = GAME_SVG.flags;
+  GAME_SVG.hangman_duel = GAME_SVG.hangman;
+  GAME_SVG.passaparola_duel = GAME_SVG.passaparola;
+
   window.Icons = {
     svg,
-    game: (id, size) => svg(GAME[id] || 'games', size),
+    game: (id, size = 38) => {
+      const body = GAME_SVG[id];
+      if (!body) return svg(GAME[id] || 'games', size);
+      return `<svg class="ic game-emblem" width="${size}" height="${size}" viewBox="0 0 48 48" fill="none" aria-hidden="true">${body}</svg>`;
+    },
     ach: (id, size) => svg(ACH[id] || 'award', size),
   };
 })();
