@@ -904,7 +904,7 @@
         ${this.header(game.name)}
         <div class="content intro">
           <div class="intro-head">
-            <div class="intro-icon" style="--gc:${game.colors[0]};--gc2:${game.colors[1] || game.colors[0]}">${Icons.game(game.id, 24)}</div>
+            <div class="intro-icon" data-game="${game.id}" style="--gc:${game.colors[0]};--gc2:${game.colors[1] || game.colors[0]}">${Icons.game(game.id, 24)}</div>
             <p>${U.esc(game.desc)}</p>
           </div>
           ${switchHtml}

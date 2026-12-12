@@ -2792,6 +2792,209 @@ input { font: inherit; }
 .wc-chip.p1 { border-color: rgba(56, 189, 248, .4); color: #38BDF8; }
 .wc-chip.last { border-color: var(--accent); background: var(--accent-soft); color: var(--on-surface); }
 
+/* ---------- v32: Daha canlı site renkleri & oyun simgesi animasyonları ---------- */
+:root:not([data-theme="light"]) {
+  --neutral: #0B0E17;
+  --surface: #131826;
+  --surface-raised: #1B2235;
+  --surface-hover: #222B42;
+  --border: #252E44;
+  --border-strong: #35415E;
+}
+:root:not([data-theme="light"]):not([data-theme="midnight"]):not([data-theme="neon"]) body {
+  background:
+    radial-gradient(760px circle at 8% -4%, rgba(199, 255, 77, .13), transparent 58%),
+    radial-gradient(680px circle at 94% 10%, rgba(56, 189, 248, .13), transparent 56%),
+    radial-gradient(720px circle at 52% 104%, rgba(168, 85, 247, .12), transparent 58%),
+    var(--neutral);
+}
+
+/* Canlı marka logosu, hero & sekme renkleri */
+.sb-logo {
+  background: linear-gradient(135deg, #DBFF6E 0%, #38BDF8 50%, #A855F7 100%);
+  background-size: 200% 200%;
+  animation: logoShift 6s ease infinite;
+}
+@keyframes logoShift {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+
+.hero-banner {
+  border-color: color-mix(in srgb, var(--accent) 28%, var(--border-strong));
+  box-shadow: 0 14px 36px -16px rgba(0, 0, 0, .65), 0 0 0 1px rgba(199, 255, 77, .06);
+}
+.hero-kicker {
+  animation: kickerGlow 3.2s ease-in-out infinite;
+}
+@keyframes kickerGlow {
+  0%, 100% { box-shadow: 0 0 0 0 rgba(199, 255, 77, 0); }
+  50% { box-shadow: 0 0 16px -2px color-mix(in srgb, var(--accent) 45%, transparent); }
+}
+
+.chip.active {
+  background: linear-gradient(135deg, color-mix(in srgb, var(--accent) 22%, var(--surface-raised)), color-mix(in srgb, var(--primary) 16%, var(--surface-raised)));
+  color: var(--accent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--accent) 50%, transparent);
+}
+
+.game-card {
+  background:
+    radial-gradient(230px circle at 12% 8%, color-mix(in srgb, var(--gc) 22%, transparent), transparent 68%),
+    radial-gradient(180px circle at 96% 94%, color-mix(in srgb, var(--gc2) 12%, transparent), transparent 65%),
+    var(--surface);
+}
+@media (hover: hover) {
+  .game-card:hover {
+    border-color: color-mix(in srgb, var(--gc) 58%, var(--border));
+    box-shadow: 0 16px 32px -14px color-mix(in srgb, var(--gc) 45%, #000), 0 0 0 1px color-mix(in srgb, var(--gc) 25%, transparent);
+  }
+}
+
+.daily-fire .ic {
+  animation: flameFlicker 1.9s ease-in-out infinite;
+  transform-origin: 50% 80%;
+}
+@keyframes flameFlicker {
+  0%, 100% { transform: scale(1) rotate(-2deg); }
+  50% { transform: scale(1.13) rotate(3deg); }
+}
+
+/* Oyun simgeleri rozeti: dalgalı canlı parıltı + hover sıçrama */
+.gc-icon, .spot-ic, .intro-icon {
+  transition: transform .24s var(--ease-spring), box-shadow .24s, border-color .24s;
+  animation: iconGlow 4.4s ease-in-out infinite;
+  animation-delay: calc(var(--i, 0) * 180ms);
+}
+@keyframes iconGlow {
+  0%, 100% {
+    box-shadow: 0 6px 14px -6px color-mix(in srgb, var(--gc) 42%, transparent);
+  }
+  50% {
+    box-shadow: 0 8px 22px -4px color-mix(in srgb, var(--gc) 68%, transparent), 0 0 0 1px color-mix(in srgb, var(--gc) 32%, transparent);
+  }
+}
+@media (hover: hover) {
+  .game-card:hover .gc-icon,
+  .spot-card:hover .spot-ic {
+    transform: scale(1.1) translateY(-2px);
+    border-color: color-mix(in srgb, var(--gc) 68%, #fff);
+    box-shadow: 0 10px 24px -4px color-mix(in srgb, var(--gc) 75%, transparent);
+  }
+}
+.game-card:active .gc-icon,
+.spot-card:active .spot-ic {
+  transform: scale(.96);
+}
+
+/* Oyuna özgü SVG ikon animasyonları */
+.gc-icon .ic, .spot-ic .ic, .intro-icon .ic {
+  will-change: transform;
+  transform-origin: center;
+}
+
+/* Passaparola — çark dönüşü */
+[data-game="passaparola"] .gc-icon .ic,
+[data-game="passaparola"] .spot-ic .ic,
+.intro-icon[data-game="passaparola"] .ic {
+  animation: icWheelSpin 9s linear infinite;
+}
+@media (hover: hover) {
+  [data-game="passaparola"]:hover .gc-icon .ic,
+  [data-game="passaparola"]:hover .spot-ic .ic {
+    animation-duration: 2.2s;
+  }
+}
+@keyframes icWheelSpin {
+  from { transform: rotate(0deg); }
+  to { transform: rotate(360deg); }
+}
+
+/* Satranç & Tavla — zar/taş eğimi */
+[data-game="chess"] .gc-icon .ic,
+[data-game="chess"] .spot-ic .ic,
+.intro-icon[data-game="chess"] .ic,
+[data-game="backgammon"] .gc-icon .ic,
+.intro-icon[data-game="backgammon"] .ic {
+  animation: icTilt 3.4s ease-in-out infinite;
+}
+@keyframes icTilt {
+  0%, 100% { transform: rotate(-6deg) translateY(0); }
+  50% { transform: rotate(6deg) translateY(-2px); }
+}
+
+/* Çiz & Bil — fırça/palet salınımı */
+[data-game="drawguess"] .gc-icon .ic,
+[data-game="drawguess"] .spot-ic .ic,
+.intro-icon[data-game="drawguess"] .ic {
+  animation: icSway 3s ease-in-out infinite;
+}
+@keyframes icSway {
+  0%, 100% { transform: rotate(-7deg) scale(1); }
+  50% { transform: rotate(7deg) scale(1.07); }
+}
+
+/* Doğru/Yanlış, Hızlı Matematik, Mathdoku — enerjik ritim */
+[data-game="truefalse"] .gc-icon .ic,
+.intro-icon[data-game="truefalse"] .ic,
+[data-game="math"] .gc-icon .ic,
+.intro-icon[data-game="math"] .ic,
+[data-game="mathdoku"] .gc-icon .ic,
+.intro-icon[data-game="mathdoku"] .ic {
+  animation: icPulse 2.4s ease-in-out infinite;
+}
+@keyframes icPulse {
+  0%, 100% { transform: scale(1); }
+  45% { transform: scale(1.13); }
+  70% { transform: scale(.96); }
+}
+
+/* Bil & Fethet, Bayrak — yumuşak süzülme */
+[data-game="conquer"] .gc-icon .ic,
+[data-game="conquer"] .spot-ic .ic,
+.intro-icon[data-game="conquer"] .ic,
+[data-game="flags"] .gc-icon .ic,
+.intro-icon[data-game="flags"] .ic {
+  animation: icFloat 3.6s ease-in-out infinite;
+}
+@keyframes icFloat {
+  0%, 100% { transform: translateY(1px); }
+  50% { transform: translateY(-3px) scale(1.04); }
+}
+
+/* Kelime oyunları — yaylı sekme */
+[data-game="wordchain"] .gc-icon .ic,
+.intro-icon[data-game="wordchain"] .ic,
+[data-game="wordgame"] .gc-icon .ic,
+.intro-icon[data-game="wordgame"] .ic,
+[data-game="wordle"] .gc-icon .ic,
+.intro-icon[data-game="wordle"] .ic,
+[data-game="hangman"] .gc-icon .ic,
+.intro-icon[data-game="hangman"] .ic,
+[data-game="taboo"] .gc-icon .ic,
+.intro-icon[data-game="taboo"] .ic {
+  animation: icBob 2.8s ease-in-out infinite;
+}
+@keyframes icBob {
+  0%, 100% { transform: translateY(0) rotate(0deg); }
+  35% { transform: translateY(-3px) rotate(-4deg); }
+  70% { transform: translateY(0) rotate(3deg); }
+}
+
+/* Milyoner, Bilgi Yarışması, Zaman Tüneli — parıltı */
+[data-game="millionaire"] .gc-icon .ic,
+.intro-icon[data-game="millionaire"] .ic,
+[data-game="quiz"] .gc-icon .ic,
+.intro-icon[data-game="quiz"] .ic,
+[data-game="timeline"] .gc-icon .ic,
+.intro-icon[data-game="timeline"] .ic {
+  animation: icSparkle 3.2s ease-in-out infinite;
+}
+@keyframes icSparkle {
+  0%, 100% { transform: scale(1) rotate(0deg); filter: brightness(1); }
+  50% { transform: scale(1.1) rotate(6deg); filter: brightness(1.25); }
+}
+
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation-duration: .01ms !important; transition-duration: .01ms !important; }
 }
