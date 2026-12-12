@@ -80,6 +80,13 @@
       }
     }
 
+    let dailyCompleted = [];
+    if (window.Daily && Daily.recordGame) {
+      const dailyRes = Daily.recordGame({ gameId, score: pts, win });
+      xpEarned += dailyRes.bonusXp || 0;
+      dailyCompleted = dailyRes.completed || [];
+    }
+
     prog.xp += xpEarned;
     const newLevel = Profile.getLevelInfo(prog.xp).level;
 
@@ -89,8 +96,21 @@
       Store.set('guestProgress', prog);
     }
 
-    return { newlyUnlocked, xpEarned, levelUp: newLevel > prevLevel, level: newLevel };
+    return { newlyUnlocked, dailyCompleted, xpEarned, levelUp: newLevel > prevLevel, level: newLevel };
   }
 
-  window.Achievements = { AVATARS, LIST, getProgress, recordGame };
+  async function addBonusXp(amount) {
+    const pts = Math.max(0, Math.round(amount) || 0);
+    if (!pts) return null;
+    const prog = getProgress();
+    prog.xp = (prog.xp || 0) + pts;
+    if (AuthService.isLoggedIn()) {
+      await AuthService.syncProgress(prog.xp, prog.stats, prog.achievements);
+    } else {
+      Store.set('guestProgress', prog);
+    }
+    return prog.xp;
+  }
+
+  window.Achievements = { AVATARS, LIST, getProgress, recordGame, addBonusXp };
 })();

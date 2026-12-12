@@ -20,10 +20,26 @@
     },
   };
 
+  const THEMES = [
+    { id: 'dark', name: 'Koyu', meta: '#0F1117', bg: '#0F1117', accent: '#C7FF4D' },
+    { id: 'light', name: 'Açık', meta: '#F3F5F9', bg: '#F3F5F9', accent: '#4F46E5' },
+    { id: 'midnight', name: 'Gece Mavisi', meta: '#070E1E', bg: '#070E1E', accent: '#38BDF8' },
+    { id: 'neon', name: 'Neon', meta: '#0A0616', bg: '#0A0616', accent: '#F472B6' },
+  ];
+
   const Settings = {
-    defaults: { sound: true, vibration: true },
+    THEMES,
+    defaults: { sound: true, vibration: true, theme: 'dark' },
     get() { return Object.assign({}, this.defaults, Store.get('settings', {})); },
     set(patch) { Store.set('settings', Object.assign(this.get(), patch)); },
+    applyTheme(theme) {
+      const id = theme || this.get().theme || 'dark';
+      const chosen = THEMES.find((t) => t.id === id) || THEMES[0];
+      if (document.documentElement) document.documentElement.dataset.theme = chosen.id;
+      const meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) meta.setAttribute('content', chosen.meta);
+      return chosen;
+    },
   };
 
   async function api(path, opts = {}) {

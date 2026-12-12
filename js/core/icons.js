@@ -58,10 +58,11 @@
     chess: '<path d="M12 2v4"/><path d="M10 4h4"/><path d="M8 9c0-2 1.8-3 4-3s4 1 4 3c0 1.4-.9 2.4-1.5 3.2L16 17H8l1.5-4.8C8.9 11.4 8 10.4 8 9z"/><path d="M6 21h12"/><path d="M7 17h10l1 4H6l1-4z"/>',
     dice: '<rect width="18" height="18" x="3" y="3" rx="3"/><circle cx="8.5" cy="8.5" r="1" fill="currentColor"/><circle cx="15.5" cy="8.5" r="1" fill="currentColor"/><circle cx="12" cy="12" r="1" fill="currentColor"/><circle cx="8.5" cy="15.5" r="1" fill="currentColor"/><circle cx="15.5" cy="15.5" r="1" fill="currentColor"/>',
     palette: '<circle cx="13.5" cy="6.5" r=".5" fill="currentColor"/><circle cx="17.5" cy="10.5" r=".5" fill="currentColor"/><circle cx="8.5" cy="7.5" r=".5" fill="currentColor"/><circle cx="6.5" cy="12.5" r=".5" fill="currentColor"/><path d="M12 2C6.5 2 2 6.5 2 12s4.5 10 10 10c.926 0 1.648-.746 1.648-1.688 0-.437-.18-.835-.437-1.125-.29-.289-.438-.652-.438-1.125a1.64 1.64 0 0 1 1.668-1.668h1.996c3.051 0 5.555-2.503 5.555-5.554C21.965 6.012 17.461 2 12 2z"/>',
+    link: '<path d="M10 13a5 5 0 0 0 7.54.54l3-3a5 5 0 0 0-7.07-7.07l-1.72 1.71"/><path d="M14 11a5 5 0 0 0-7.54-.54l-3 3a5 5 0 0 0 7.07 7.07l1.71-1.71"/>',
   };
 
   const GAME = {
-    passaparola: 'wheel', quiz: 'help', millionaire: 'gem', truefalse: 'toggle', wordgame: 'puzzle',
+    passaparola: 'wheel', quiz: 'help', millionaire: 'gem', truefalse: 'toggle', wordgame: 'puzzle', wordchain: 'link',
     flags: 'globe', hangman: 'gallows', wordle: 'grid', math: 'calc', mathdoku: 'mathdoku', taboo: 'ban', timeline: 'hourglass',
     conquer: 'castle', chess: 'chess', backgammon: 'dice', drawguess: 'palette',
     trivia_duel: 'swords', math_duel: 'calc', flags_duel: 'globe', hangman_duel: 'gallows', passaparola_duel: 'wheel',

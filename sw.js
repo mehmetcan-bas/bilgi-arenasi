@@ -1,16 +1,16 @@
 /* Service worker: uygulamayı çevrimdışı da çalışır hale getirir.
  * Dosyaları değiştirdiğinde CACHE sürümünü artır ki kullanıcılar yeni sürümü alsın. */
-const CACHE = 'bilgi-arenasi-v30';
+const CACHE = 'bilgi-arenasi-v31';
 const ASSETS = [
   './', './index.html', './manifest.json', './css/style.css',
   './fonts/geist-latin-wght-normal.woff2', './fonts/geist-latin-ext-wght-normal.woff2',
   './fonts/geist-mono-latin-wght-normal.woff2', './fonts/geist-mono-latin-ext-wght-normal.woff2',
-  './js/core/utils.js', './js/core/config.js', './js/core/icons.js', './js/core/storage.js', './js/core/achievements.js', './js/core/sound.js', './js/core/duel.js', './js/core/legal.js', './js/core/questions.js',
+  './js/core/utils.js', './js/core/config.js', './js/core/icons.js', './js/core/storage.js', './js/core/achievements.js', './js/core/daily.js', './js/core/sound.js', './js/core/duel.js', './js/core/legal.js', './js/core/questions.js',
   './js/data/passaparola.js', './js/data/pp_1.js', './js/data/pp_2.js', './js/data/pp_3.js', './js/data/pp_4.js', './js/data/pp_5.js', './js/data/pp_6.js', './js/data/pp_7.js',
   './js/data/quiz.js', './js/data/truefalse.js', './js/data/words.js', './js/data/millionaire.js',
   './js/data/flags.js', './js/data/maps.js', './js/data/hangman.js', './js/data/wordle.js', './js/data/taboo.js', './js/data/timeline.js', './js/data/draw.js',
   './js/app.js',
-  './js/games/passaparola.js', './js/games/quiz.js', './js/games/millionaire.js', './js/games/truefalse.js', './js/games/wordgame.js',
+  './js/games/passaparola.js', './js/games/quiz.js', './js/games/millionaire.js', './js/games/truefalse.js', './js/games/wordgame.js', './js/games/wordchain.js',
   './js/games/flags.js', './js/games/hangman.js', './js/games/wordle.js', './js/games/math.js', './js/games/mathdoku.js', './js/games/taboo.js', './js/games/timeline.js',
   './js/games/drawguess.js', './js/games/chess.js', './js/games/backgammon.js',
   './js/games/conquer.js', './js/games/trivia_duel.js', './js/games/math_duel.js', './js/games/flags_duel.js', './js/games/hangman_duel.js', './js/games/passaparola_duel.js',

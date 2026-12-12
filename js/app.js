@@ -9,6 +9,7 @@
     hangman: 'word',
     wordle: 'word',
     taboo: 'word',
+    wordchain: 'word',
     quiz: 'trivia',
     millionaire: 'trivia',
     flags: 'trivia',
@@ -46,6 +47,7 @@
 
     async init() {
       root = document.getElementById('app');
+      if (Settings.applyTheme) Settings.applyTheme();
       history.replaceState({ home: true }, '');
       window.addEventListener('popstate', () => {
         if (!this.atHome) this.home(true);
@@ -209,6 +211,36 @@
           </button>`;
       }).join('');
 
+      const dSum = window.Daily ? Daily.getSummary() : null;
+      const dailyHtml = dSum ? `
+        <section class="daily-card">
+          <div class="daily-top">
+            <div class="daily-streak">
+              <span class="daily-fire">${Icons.svg('flame', 16)}</span>
+              <div>
+                <b>${dSum.streak} Günlük Giriş Serisi</b>
+                <small>Her gün gir, artan XP bonusu kazan</small>
+              </div>
+            </div>
+            <button type="button" class="btn ${dSum.canClaim ? 'primary' : 'ghost'} small" id="claim-daily" ${dSum.canClaim ? '' : 'disabled'}>
+              ${dSum.canClaim ? `+${dSum.loginXp} XP Al` : 'Bugün alındı ✓'}
+            </button>
+          </div>
+          <div class="daily-quests">
+            ${dSum.quests.map((q) => {
+              const pct = Math.min(100, Math.round((q.cur / q.goal) * 100));
+              return `
+              <div class="dq-item ${q.done ? 'done' : ''}">
+                <div class="dq-row">
+                  <span class="dq-title">${q.done ? Icons.svg('check', 13) : Icons.svg('target', 13)} ${U.esc(q.title)}</span>
+                  <span class="dq-xp">+${q.xp} XP</span>
+                </div>
+                <div class="dq-bar"><i style="width:${pct}%"></i></div>
+              </div>`;
+            }).join('')}
+          </div>
+        </section>` : '';
+
       const contentHtml = `
         <section class="page-head hero-banner">
           <span class="hero-orb o1" aria-hidden="true"></span>
@@ -227,6 +259,8 @@
           </div>
         </section>
 
+        ${dailyHtml}
+
         <div class="spotlight-row">${spotCards}</div>
 
         <div class="cat-chips">
@@ -241,8 +275,9 @@
           ${games.map((g, i) => {
             const isBoard = g.id === 'chess' || g.id === 'backgammon';
             const isDraw = g.id === 'drawguess';
-            const hasDuel = g.id === 'conquer' || isDraw || isBoard || (window.Duel && Duel.has(g.id));
-            const subTag = isDraw ? ' · 2–8 Kişi' : isBoard ? ' · AI & Online' : (window.Duel && Duel.has(g.id) ? ' · 1–2 Kişi' : '');
+            const isChain = g.id === 'wordchain';
+            const hasDuel = g.id === 'conquer' || isDraw || isBoard || isChain || (window.Duel && Duel.has(g.id));
+            const subTag = isDraw ? ' · 2–8 Kişi' : (isBoard ? ' · AI & Online' : (isChain ? ' · AI & 2 Kişi' : (window.Duel && Duel.has(g.id) ? ' · 1–2 Kişi' : '')));
             return `
             <button class="game-card" data-game="${g.id}" data-cat="${GAME_CATS[g.id] || 'trivia'}" data-duel="${hasDuel ? '1' : '0'}" data-title="${U.esc(U.fold(g.name + ' ' + g.desc))}" style="--gc:${g.colors[0]};--gc2:${g.colors[1] || g.colors[0]};--i:${Math.min(i, 12)}">
               <span class="gc-icon">${Icons.game(g.id, 21)}</span>
@@ -297,6 +332,19 @@
           Sound.click();
           const pick = games[Math.floor(Math.random() * games.length)];
           if (pick) this.startGame(pick.id);
+        });
+      }
+
+      const claimBtn = el.querySelector('#claim-daily');
+      if (claimBtn && window.Daily) {
+        claimBtn.addEventListener('click', async () => {
+          const res = await Daily.claimLogin();
+          if (res && res.ok) {
+            Sound.win();
+            if (U.burstConfetti) U.burstConfetti();
+            this.toast(`Günlük seri ödülü: +${res.xp} XP`);
+            this.home(true);
+          }
         });
       }
     },
@@ -627,6 +675,8 @@
     settings() {
       this.cleanup();
       const s = Settings.get();
+      const themes = Settings.THEMES || [];
+      const curTheme = s.theme || 'dark';
       const loggedIn = AuthService.isLoggedIn();
       const curApi = window.AppConfig ? AppConfig.getApiBase() : '';
       const plat = window.AppConfig ? AppConfig.platform() : 'web';
@@ -634,6 +684,14 @@
         <div class="guest-notice compact" style="margin-bottom:14px">
           <span>${loggedIn ? Profile.getAvatar() : Icons.svg('user', 16)} <b>${U.esc(Profile.getName())}</b> · ${loggedIn ? 'Üye' : 'Misafir'} <span class="plat-pill sm">${plat === 'android' ? 'Android' : 'Web'}</span></span>
           <button class="btn ghost small" id="go-prof">Profil</button>
+        </div>
+        <h3 class="section-title" style="margin-top:0">Görünüm Teması</h3>
+        <div class="theme-grid">
+          ${themes.map((t) => `
+            <button type="button" class="theme-opt ${t.id === curTheme ? 'active' : ''}" data-theme="${t.id}">
+              <span class="theme-swatch" style="background:${t.bg}"><i style="background:${t.accent}"></i></span>
+              <b>${U.esc(t.name)}</b>
+            </button>`).join('')}
         </div>
         <div class="settings-list">
           <label class="switch-row">
@@ -671,6 +729,14 @@
         <p class="app-foot">Bilgi Arenası · v1.7</p>
       `, { title: 'Ayarlar' });
 
+      el.querySelectorAll('[data-theme]').forEach((b) => b.addEventListener('click', () => {
+        const th = b.dataset.theme;
+        Settings.set({ theme: th });
+        if (Settings.applyTheme) Settings.applyTheme(th);
+        el.querySelectorAll('[data-theme]').forEach((x) => x.classList.toggle('active', x === b));
+        Sound.click();
+        this.toast('Tema güncellendi');
+      }));
       el.querySelector('#go-prof').addEventListener('click', () => { Sound.click(); this.profile(); });
       el.querySelector('#save').addEventListener('click', () => {
         Settings.set({ sound: el.querySelector('#snd').checked, vibration: el.querySelector('#vib').checked });
@@ -685,8 +751,7 @@
         if (!val) {
           AppConfig.setApiBase('');
           st.textContent = 'Varsayılan sunucuya dönüldü.';
-          if (U.attachRipples) U.attachRipples();
-      await AuthService.init();
+          await AuthService.init();
           this.toast('Sunucu adresi sıfırlandı');
           return;
         }
@@ -697,8 +762,7 @@
           el.querySelector('#api-base').value = normalized;
           st.textContent = `Bağlandı: ${normalized}`;
           Sound.correct();
-          if (U.attachRipples) U.attachRipples();
-      await AuthService.init();
+          await AuthService.init();
           this.toast('Sunucu bağlantısı doğrulandı');
         } catch (err) {
           Sound.wrong();
@@ -710,8 +774,7 @@
         AppConfig.setApiBase('');
         el.querySelector('#api-base').value = '';
         el.querySelector('#api-status').textContent = 'Varsayılan sunucuya dönüldü.';
-        if (U.attachRipples) U.attachRipples();
-      await AuthService.init();
+        await AuthService.init();
         Sound.click();
         this.toast('Sunucu adresi sıfırlandı');
       });
@@ -761,9 +824,12 @@
         rankBadge = `<div class="badge">${Icons.svg('trophy', 13)} Genel sıralama: ${sub.rank}.</div>`;
       }
 
-      const achUnlockHtml = achRes.newlyUnlocked.length
-        ? `<div class="unlocked-banner">${achRes.newlyUnlocked.map((a) =>
-            `<div class="ub-item"><span>${Icons.ach(a.id, 18)}</span><div><b>${U.esc(a.name)}</b><small>Yeni başarım · +${a.xp} XP</small></div></div>`).join('')}</div>`
+      const achItems = achRes.newlyUnlocked.map((a) =>
+        `<div class="ub-item"><span>${Icons.ach(a.id, 18)}</span><div><b>${U.esc(a.name)}</b><small>Yeni başarım · +${a.xp} XP</small></div></div>`);
+      const dailyItems = (achRes.dailyCompleted || []).map((q) =>
+        `<div class="ub-item"><span>${Icons.svg('flame', 18)}</span><div><b>${U.esc(q.title)}</b><small>Günlük görev tamamlandı · +${q.xp} XP</small></div></div>`);
+      const allUnlockedHtml = achItems.length || dailyItems.length
+        ? `<div class="unlocked-banner">${achItems.join('')}${dailyItems.join('')}</div>`
         : '';
 
       const el = this.render(`
@@ -775,7 +841,7 @@
             ${rankBadge}
             <div class="badge xp-badge">+${achRes.xpEarned} XP${achRes.levelUp ? ` · Seviye ${achRes.level}` : ''}</div>
           </div>
-          ${achUnlockHtml}
+          ${allUnlockedHtml}
           <div class="stats">${stats.map(([k, v]) => `<div class="stat"><b>${U.esc(v)}</b><span>${U.esc(k)}</span></div>`).join('')}</div>
           ${extraHtml}
           <div class="result-actions">
