@@ -70,6 +70,7 @@
           .then((r) => { if (!r.ok) throw new Error(); })
           .catch(() => this.toast('Sunucu bağlantısı yok (çevrimdışı mod)', 3000));
       }
+      if (U.attachRipples) U.attachRipples();
       await AuthService.init();
       this.home();
       if (window.Legal) Legal.mountConsent();
@@ -80,12 +81,13 @@
       current = null;
     },
 
-    render(html, cls = '') {
+    render(html, cls = '', navDir = 'forward') {
       if (cls !== 'screen-home') {
         if (this.atHome) history.pushState({ inner: true }, '');
         this.atHome = false;
       }
-      root.innerHTML = `<div class="screen ${cls}">${html}</div>`;
+      const dirCls = navDir === 'back' ? 'nav-back' : 'nav-forward';
+      root.innerHTML = `<div class="screen ${dirCls} ${cls}">${html}</div>`;
       root.scrollTop = 0;
       window.scrollTo(0, 0);
       return root.firstElementChild;
@@ -136,7 +138,7 @@
             </header>
             <main class="canvas">${contentHtml}${window.Legal ? Legal.footerHtml() : ''}</main>
           </div>
-        </div>`, opts.screenCls || 'screen-shell');
+        </div>`, opts.screenCls || 'screen-shell', opts.navDir || 'forward');
 
       if (window.Legal) Legal.bind(el);
       el.querySelectorAll('[data-nav]').forEach((b) => b.addEventListener('click', () => {
@@ -188,18 +190,44 @@
         + (D.timeline ? D.timeline.length : 0)
         + (D.draw ? D.draw.length : 0);
 
+      const spotMeta = [
+        ['passaparola', 'Kelime Çarkı'],
+        ['drawguess', '2–8 Kişi Çizim'],
+        ['chess', 'AI & Online'],
+        ['conquer', 'Dünya Haritası'],
+      ];
+      const spotCards = spotMeta.map(([id, tag]) => {
+        const g = games.find((x) => x.id === id);
+        if (!g) return '';
+        return `
+          <button class="spot-card" data-game="${g.id}" style="--gc:${g.colors[0]};--gc2:${g.colors[1] || g.colors[0]}">
+            <span class="spot-ic">${Icons.game(g.id, 20)}</span>
+            <span class="spot-txt">
+              <b>${U.esc(g.name)}</b>
+              <small>${U.esc(tag)}</small>
+            </span>
+          </button>`;
+      }).join('');
+
       const contentHtml = `
         <section class="page-head hero-banner">
+          <span class="hero-orb o1" aria-hidden="true"></span>
+          <span class="hero-orb o2" aria-hidden="true"></span>
           <div class="hero-copy">
             <span class="hero-kicker">${Icons.svg('zap', 13)} Canlı Bilgi & Strateji Arenası</span>
             <h2>Bilgi Arenası</h2>
             <p>Kelime, genel kültür, harita, çizim ve klasik masa oyunları. Web’den ya da Android’den hemen başla.</p>
+            <div class="hero-actions">
+              <button class="btn primary hero-cta" id="rand-game">${Icons.svg('zap', 15)} Rastgele Oyun</button>
+            </div>
           </div>
           <div class="page-stats">
             <div class="ps-card"><b>${games.length}</b><span>Oyun</span></div>
             <div class="ps-card"><b>${U.formatNumber(totalItems)}</b><span>Soru ve kelime</span></div>
           </div>
         </section>
+
+        <div class="spotlight-row">${spotCards}</div>
 
         <div class="cat-chips">
           ${CAT_CHIPS.map(([id, label], idx) => `<button class="chip ${idx === 0 ? 'active' : ''}" data-gcat="${id}">${label}</button>`).join('')}
@@ -221,7 +249,7 @@
               <span class="gc-name">${U.esc(g.name)}</span>
               <span class="gc-desc">${U.esc(g.desc)}</span>
               <span class="gc-foot">
-                <span>${CAT_LABELS[GAME_CATS[g.id]] || 'Bilgi'}${subTag}</span>
+                <span class="gc-meta">${hasDuel ? '<span class="live-dot" aria-hidden="true"></span>' : ''}${CAT_LABELS[GAME_CATS[g.id]] || 'Bilgi'}${subTag}</span>
                 ${bests[i] ? `<span class="gc-best">En iyi <b>${U.formatNumber(bests[i])}</b></span>` : '<span class="gc-play">Oyna →</span>'}
               </span>
             </button>`;
@@ -230,7 +258,7 @@
         <p class="empty" id="gempty" style="display:none">Aradığın kriterde oyun bulunamadı.</p>
       `;
 
-      const el = this.renderShell('home', contentHtml, { search: true, screenCls: 'screen-home screen-shell' });
+      const el = this.renderShell('home', contentHtml, { search: true, screenCls: 'screen-home screen-shell', navDir: 'back' });
 
       let activeCat = 'all';
       const searchInput = el.querySelector('#gsearch');
@@ -262,6 +290,15 @@
         Sound.click();
         this.startGame(b.dataset.game);
       }));
+
+      const randBtn = el.querySelector('#rand-game');
+      if (randBtn && games.length) {
+        randBtn.addEventListener('click', () => {
+          Sound.click();
+          const pick = games[Math.floor(Math.random() * games.length)];
+          if (pick) this.startGame(pick.id);
+        });
+      }
     },
 
     startGame(id) {
@@ -648,7 +685,8 @@
         if (!val) {
           AppConfig.setApiBase('');
           st.textContent = 'Varsayılan sunucuya dönüldü.';
-          await AuthService.init();
+          if (U.attachRipples) U.attachRipples();
+      await AuthService.init();
           this.toast('Sunucu adresi sıfırlandı');
           return;
         }
@@ -659,7 +697,8 @@
           el.querySelector('#api-base').value = normalized;
           st.textContent = `Bağlandı: ${normalized}`;
           Sound.correct();
-          await AuthService.init();
+          if (U.attachRipples) U.attachRipples();
+      await AuthService.init();
           this.toast('Sunucu bağlantısı doğrulandı');
         } catch (err) {
           Sound.wrong();
@@ -671,7 +710,8 @@
         AppConfig.setApiBase('');
         el.querySelector('#api-base').value = '';
         el.querySelector('#api-status').textContent = 'Varsayılan sunucuya dönüldü.';
-        await AuthService.init();
+        if (U.attachRipples) U.attachRipples();
+      await AuthService.init();
         Sound.click();
         this.toast('Sunucu adresi sıfırlandı');
       });
@@ -730,7 +770,7 @@
         <div class="result">
           <div class="result-kicker">${Icons.game(gameId, 16)}<span>${U.esc(g ? g.name : '')}</span></div>
           <h2>${U.esc(title || 'Oyun bitti')}</h2>
-          <div class="result-score">${U.formatNumber(score)}<small>puan</small></div>
+          <div class="result-score"><span id="res-num">${U.formatNumber(score)}</span><small>puan</small></div>
           <div class="result-badges">
             ${rankBadge}
             <div class="badge xp-badge">+${achRes.xpEarned} XP${achRes.levelUp ? ` · Seviye ${achRes.level}` : ''}</div>
@@ -745,6 +785,8 @@
             <button class="btn ghost block ${sub.guest ? 'span-2' : ''}" data-act="home">${Icons.svg('home', 16)} Ana menü</button>
           </div>
         </div>`, 'screen-result');
+      const numEl = el.querySelector('#res-num');
+      if (numEl && U.countUp) U.countUp(numEl, score, 600);
       const authBtn = el.querySelector('[data-act="auth"]');
       if (authBtn) authBtn.addEventListener('click', () => { Sound.click(); this.profile('register'); });
       el.querySelector('[data-act="again"]').addEventListener('click', () => { Sound.click(); this.startGame(g.id); });

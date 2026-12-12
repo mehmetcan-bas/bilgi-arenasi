@@ -60,12 +60,14 @@
     function show() {
       if (i >= pool.length) { pool = U.shuffle(pool); i = 0; }
       $('#stmt').textContent = pool[i].s;
+      if (U.animateSwap) U.animateSwap($('#stmt'));
     }
 
     function answer(v) {
       if (finished || busy) return;
       const item = pool[i];
       const card = $('#card');
+      const btn = el.querySelector(`.tf-btn[data-v="${v ? 1 : 0}"]`);
       card.classList.remove('flash-ok', 'flash-no');
       void card.offsetWidth; // animasyonu yeniden tetikle
       if (v === item.a) {
@@ -75,6 +77,7 @@
         score += pts;
         card.classList.add('flash-ok');
         Sound.correct(); U.vibrate(20);
+        if (U.floatScore && btn) U.floatScore(btn, '+' + pts, streak >= 4 ? 'gold' : 'ok');
         $('#fb').className = 'feedback ok';
         $('#fb').textContent = `+${pts} · ${item.e}`;
       } else {
@@ -82,6 +85,7 @@
         timer.add(-3);
         card.classList.add('flash-no');
         Sound.wrong(); U.vibrate([60, 30, 60]);
+        if (U.floatScore && btn) U.floatScore(btn, '−3 sn', 'no');
         $('#fb').className = 'feedback no';
         $('#fb').textContent = `−3 sn · ${item.e}`;
       }

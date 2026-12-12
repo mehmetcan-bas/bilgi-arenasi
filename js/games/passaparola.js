@@ -55,7 +55,7 @@
             const x = 50 + 44 * Math.cos(ang), y = 50 + 44 * Math.sin(ang);
             return `<div class="pp-letter" data-i="${i}" style="left:${x}%;top:${y}%">${it.l}</div>`;
           }).join('')}
-          <div class="pp-center">
+          <div class="pp-center" id="pp-center">
             <div class="pp-time" id="time">${U.formatTime(duration)}</div>
             <div class="pp-score"><span class="c">${Icons.svg('check', 14)}<b id="cc">0</b></span><span class="w">${Icons.svg('x', 14)}<b id="wc">0</b></span></div>
           </div>
@@ -105,6 +105,7 @@
       const it = items[idx];
       $('#hint').textContent = `${it.l} ${it.t === 'b' ? 'ile başlar' : 'içerir'}`;
       $('#qtext').textContent = it.q;
+      if (U.animateSwap) U.animateSwap($('.pp-q'));
       input.value = '';
       focusInput(keepKb);
     }
@@ -126,8 +127,12 @@
     }
 
     function counts() {
-      $('#cc').textContent = items.filter((x) => x.status === 'correct').length;
-      $('#wc').textContent = items.filter((x) => x.status === 'wrong').length;
+      const c = items.filter((x) => x.status === 'correct').length;
+      const w = items.filter((x) => x.status === 'wrong').length;
+      $('#cc').textContent = c;
+      $('#wc').textContent = w;
+      const ctr = $('#pp-center');
+      if (ctr && items.length) ctr.style.setProperty('--pct', Math.round(((c + w) / items.length) * 100) + '%');
     }
 
     function feedback(msg, cls) {
@@ -147,10 +152,12 @@
         it.status = 'correct';
         Sound.correct(); U.vibrate(30);
         feedback('Doğru', 'ok');
+        if (U.floatScore) U.floatScore($('#sub'), '+' + ptsPerCorrect, 'ok');
       } else {
         it.status = 'wrong';
         Sound.wrong(); U.vibrate([80, 40, 80]);
         feedback(`Yanlış. Doğru cevap: ${U.upperTR(it.a[0])}`, 'no');
+        if (U.floatScore) U.floatScore($('#sub'), '-25', 'no');
       }
       counts();
       advance(keepKb);

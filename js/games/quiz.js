@@ -68,6 +68,7 @@
       $('#count').textContent = `Soru ${i + 1}/${questions.length}`;
       $('#qcat').textContent = q.cat || catName;
       $('#qtext').textContent = q.q;
+      if (U.animateSwap) U.animateSwap($('.question-card'));
       $('#fb').textContent = '';
       $('#opts').innerHTML = q.o.map((o, k) =>
         `<button class="option" data-k="${k}"><span class="key">${'ABCD'[k]}</span><span>${U.esc(o)}</span></button>`).join('');
@@ -99,6 +100,7 @@
         if (streak >= 3) pts += 25;
         score += pts;
         Sound.correct(); U.vibrate(30);
+        if (U.floatScore && btns[k]) U.floatScore(btns[k], '+' + pts, streak >= 3 ? 'gold' : 'ok');
         $('#fb').className = 'feedback ok';
         $('#fb').textContent = `+${pts} puan` + (streak >= 3 ? ` · ${streak} seri` : '');
       } else {

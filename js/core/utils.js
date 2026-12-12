@@ -217,5 +217,66 @@
     } catch (e) { /* yoksay */ }
   };
 
+  U.attachRipples = () => {
+    if (U._ripplesBound) return;
+    U._ripplesBound = true;
+    const reduced = () => window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches;
+    document.addEventListener('pointerdown', (e) => {
+      if (reduced()) return;
+      const target = e.target.closest('.btn, .game-card, .option, .choice, .tf-btn, .sb-item, .spot-card, .chip');
+      if (!target || target.disabled) return;
+      const rect = target.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const size = Math.max(rect.width, rect.height);
+      const x = (e.clientX ? e.clientX - rect.left : rect.width / 2) - size / 2;
+      const y = (e.clientY ? e.clientY - rect.top : rect.height / 2) - size / 2;
+      const wave = document.createElement('span');
+      wave.className = 'ripple-wave';
+      wave.style.cssText = `width:${size}px;height:${size}px;left:${x}px;top:${y}px`;
+      target.appendChild(wave);
+      setTimeout(() => wave.remove(), 480);
+    }, { passive: true });
+  };
+
+  U.floatScore = (anchorEl, text, kind = 'ok') => {
+    try {
+      if (!anchorEl || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) return;
+      const r = anchorEl.getBoundingClientRect();
+      if (!r.width && !r.height) return;
+      const pop = document.createElement('div');
+      pop.className = `float-score ${kind}`;
+      pop.textContent = text;
+      pop.style.left = `${Math.round(r.left + r.width / 2)}px`;
+      pop.style.top = `${Math.max(12, Math.round(r.top - 6))}px`;
+      document.body.appendChild(pop);
+      setTimeout(() => pop.remove(), 780);
+    } catch (e) { /* yoksay */ }
+  };
+
+  U.countUp = (el, target, ms = 560) => {
+    if (!el) return;
+    const n = Number(target) || 0;
+    if (n <= 0 || (window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+      el.textContent = U.formatNumber(n);
+      return;
+    }
+    const start = performance.now();
+    const tick = (now) => {
+      const t = Math.min(1, (now - start) / ms);
+      const eased = 1 - Math.pow(1 - t, 3);
+      el.textContent = U.formatNumber(Math.round(n * eased));
+      if (t < 1) requestAnimationFrame(tick);
+      else el.textContent = U.formatNumber(n);
+    };
+    requestAnimationFrame(tick);
+  };
+
+  U.animateSwap = (el) => {
+    if (!el) return;
+    el.classList.remove('q-enter');
+    void el.offsetWidth;
+    el.classList.add('q-enter');
+  };
+
   window.U = U;
 })();
